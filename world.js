@@ -217,12 +217,12 @@ html.gg-world #header{background:rgba(6,16,36,.84)!important;border:0!important;
 html.gg-world #header h1 a{color:var(--gw-sand)!important;text-shadow:2px 2px 0 var(--gw-line);display:inline-flex;align-items:center;gap:8px}
 html.gg-world #header h1 a::before{content:'';width:26px;height:26px;background:url(${WBASE}favicon.svg) center/contain no-repeat;image-rendering:pixelated}
 html.gg-world #header .mobile-menu,html.gg-world #header .search,html.gg-world #header [class*=search] button{filter:invert(1) brightness(1.3)}
-html.gg-world .gw-hud{position:absolute;right:64px;top:50%;transform:translateY(-50%);display:flex;gap:10px;align-items:center;font:12px/1 Galmuri11,sans-serif;color:var(--gw-mute);pointer-events:none}
+html.gg-world .gw-hud{position:absolute;left:64px;top:50%;transform:translateY(-50%);display:flex;gap:10px;align-items:center;font:12px/1 Galmuri11,sans-serif;color:var(--gw-mute);pointer-events:none;z-index:1}
 html.gg-world .gw-hud b{font-weight:400;color:var(--gw-ink);padding:5px 8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(92,200,216,.45)}
-html.gg-world .gw-hud{right:150px}
-html.gg-world .gw-gh{position:absolute;right:60px;top:50%;transform:translateY(-50%);font:12px/1 Galmuri11,sans-serif;color:#06141e!important;background:var(--gw-acc);padding:7px 9px;box-shadow:0 0 0 2px var(--gw-line),0 3px 0 2px var(--gw-line);text-decoration:none!important}
+html.gg-world .gw-gh{pointer-events:auto;font:12px/1 Galmuri11,sans-serif;color:#06141e!important;background:var(--gw-acc);padding:7px 9px;box-shadow:0 0 0 2px var(--gw-line),0 3px 0 2px var(--gw-line);text-decoration:none!important}
 html.gg-world .gw-gh:hover{background:var(--gw-sand)}
-@media (max-width:760px){html.gg-world .gw-hud{display:none}html.gg-world .gw-gh{right:52px;padding:6px 7px}}
+@media (max-width:1000px){html.gg-world .gw-hud b:nth-of-type(odd){display:none}}
+@media (max-width:760px){html.gg-world .gw-hud{left:52px}html.gg-world .gw-hud b{display:none}html.gg-world .gw-gh{padding:6px 7px}}
 
 /* 사이드 메뉴 */
 html.gg-world #header .menu{background:#0a1a32!important;box-shadow:3px 0 0 var(--gw-line),6px 0 0 rgba(92,200,216,.45)!important;color:var(--gw-ink)}
@@ -288,9 +288,8 @@ html.gg-world .tt_box_namecard{background:#f1e8d2!important;box-shadow:inset 0 0
 const COVER_TITLES={'리스트':'최근 탐험 기록','갤러리':'발견한 화석 갤러리'};
 function hud(){const h=document.getElementById('header');if(!h||h.querySelector('.gw-hud'))return;
  const n=(document.querySelector('#header .link_tit .c_cnt')||{}).textContent||'';const T=TOD[todNow];
- const d=document.createElement('div');d.className='gw-hud';d.setAttribute('aria-hidden','true');
- d.innerHTML=`<b>${T.name}</b><b>올린 글 ${n.replace(/[()]/g,'')||0}편</b><b>중생대</b>`;h.appendChild(d);
- const g=document.createElement('a');g.className='gw-gh';g.href='https://github.com/galgalrobot';g.target='_blank';g.rel='noopener';g.textContent='GitHub ↗';h.appendChild(g)}
+ const d=document.createElement('div');d.className='gw-hud';
+ d.innerHTML=`<a class="gw-gh" href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub ↗</a><b aria-hidden="true">${T.name}</b><b aria-hidden="true">올린 글 ${n.replace(/[()]/g,'')||0}편</b><b aria-hidden="true">중생대</b>`;h.appendChild(d)}
 function tidy(){
  document.querySelectorAll('.cover-footer nav ul').forEach(u=>{if(u.querySelector('.gw-gh-li'))return;const li=document.createElement('li');li.className='gw-gh-li';li.innerHTML='<a href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub</a>';u.appendChild(li)});
  document.querySelectorAll('.cover-list h2,.cover-gallery h2').forEach(h=>{const m=h.textContent.trim().match(/^(리스트|갤러리) 예시/);if(m)h.textContent=COVER_TITLES[m[1]]});
