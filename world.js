@@ -289,7 +289,7 @@ const COVER_TITLES={'리스트':'최근 탐험 기록','갤러리':'발견한 �
 function hud(){const h=document.getElementById('header');if(!h||h.querySelector('.gw-hud'))return;
  const n=(document.querySelector('#header .link_tit .c_cnt')||{}).textContent||'';const T=TOD[todNow];
  const d=document.createElement('div');d.className='gw-hud';
- d.innerHTML=`<a class="gw-gh" href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub ↗</a><b aria-hidden="true">${T.name}</b><b aria-hidden="true">올린 글 ${n.replace(/[()]/g,'')||0}편</b><b aria-hidden="true">중생대</b>`;h.appendChild(d);
+ d.innerHTML=`<a class="gw-gh" href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub ↗</a><b aria-hidden="true">${T.name}</b><b aria-hidden="true">올린 글 ${n.replace(/[()]/g,'')||0}편</b>`;h.appendChild(d);
  /* 햄버거 버튼 바로 오른쪽에서 띄워서 시작 */
  const place=()=>{const m=h.querySelector('.mobile-menu,button[class*=menu]'),hr=h.getBoundingClientRect();const r=m&&m.getBoundingClientRect();d.style.left=Math.max(64,r&&r.width?Math.round(r.right-hr.left+20):0)+'px'};
  place();addEventListener('resize',place);setTimeout(place,500)}
