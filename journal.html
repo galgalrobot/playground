@@ -76,6 +76,40 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
 .body p{margin:0 0 8px;max-width:62ch}
 .body ul{margin:0 0 8px;padding-left:1.2em}
 .none{margin:0;color:var(--mute);font-size:14px}
+.jnav{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 12px}
+.jnav button{background:var(--panel2);border:0;box-shadow:inset 0 0 0 2px var(--line);min-width:44px;min-height:44px;cursor:pointer;font-size:20px;color:var(--ink)}
+.jnav button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}.jnav .today-b{font-size:14px;padding:0 12px}
+#mLabel{display:inline-flex;flex-direction:column;align-items:center;min-width:9em;font-weight:400}
+#mLabel .mname{font:400 30px/1.1 Galmuri14,Galmuri11,sans-serif;color:var(--sand)}#mLabel .mym{font-size:14px;color:var(--mute);letter-spacing:.1em}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{display:block;text-align:center;font-weight:400;font-size:13px;line-height:28px;letter-spacing:.1em;background:#030c16;color:var(--ink)}
+.cal .wd.sun{background:#d8453a;color:#fff}.cal .wd.sat{background:#3a62d8;color:#fff}
+.mday{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:104px;padding:6px 6px 8px;border:0;text-align:left;font:inherit;color:var(--ink);background:var(--panel);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(37,88,122,.6),inset 0 -4px 0 rgba(0,0,0,.25)}
+.mday:hover{filter:brightness(1.15)}.mday:focus-visible{outline:3px solid var(--sand);outline-offset:-3px}
+.mday .n{font:400 20px/1 Galmuri14,Galmuri11,sans-serif;text-align:right}
+.mday.sun .n{color:#ff7a6a}.mday.sat .n{color:#86a8ff}
+.mday.mix{background:color-mix(in srgb,var(--panel) 78%,var(--mix))}
+.mday.thermo{background:color-mix(in srgb,var(--panel) 78%,var(--thermo))}
+.mday.abyss{background:color-mix(in srgb,var(--deep) 70%,var(--abyss))}
+.mday .tag{align-self:flex-start;margin:0;font-size:11px;line-height:16px;padding:0 5px}
+.mday .snip{font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mday .more{font-size:11px;color:var(--mute)}
+.mday.today{box-shadow:inset 0 0 0 3px var(--sand),inset 0 -4px 0 rgba(0,0,0,.25)}
+.mday.future{opacity:.6}.mday.dim{opacity:.28}
+.mday.blank{background:transparent;box-shadow:inset 0 0 0 2px rgba(37,88,122,.22);cursor:default}
+.calnote{margin:10px 0 0;font-size:13px;color:var(--mute)}
+@media(max-width:620px){.cal{gap:3px}.mday{min-height:60px;padding:4px 3px 5px;gap:3px}.mday .n{font-size:15px}.mday .tag{font-size:0;line-height:0;height:6px;padding:0;align-self:stretch}.mday .snip,.mday .more{display:none}.cal .wd{font-size:10px;letter-spacing:0}#mLabel .mname{font-size:24px}}
+.dback{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,12,22,.72)}
+.dcard{position:relative;width:460px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:22px 22px 18px;background:var(--panel);box-shadow:inset 0 0 0 3px var(--line),inset 0 -6px 0 rgba(0,0,0,.3)}
+.dcard .dclose{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;cursor:pointer;font-size:20px;color:var(--ink);background:rgba(3,12,22,.55)}
+.dcard .dym{margin:0;font-size:13px;color:var(--mute);letter-spacing:.1em}
+.dcard h3{margin:2px 0 12px;font:400 26px/1.2 Galmuri14,Galmuri11,sans-serif;color:var(--sand)}.dcard h3 span{font-size:16px;color:var(--mute)}
+.dent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px;margin-bottom:10px}
+.dent.mix{background:color-mix(in srgb,var(--panel) 80%,var(--mix))}.dent.thermo{background:color-mix(in srgb,var(--panel) 80%,var(--thermo))}.dent.abyss{background:color-mix(in srgb,var(--deep) 75%,var(--abyss))}
+.dent canvas{width:72px;height:48px;image-rendering:pixelated}
+.dent .eact{opacity:1}
+.dcard .editor{padding:0;margin:4px 0 0;background:none;box-shadow:none}
+.dcard .chips{flex-wrap:wrap}.dcard .chips legend{float:none;display:block;width:100%;line-height:1.4;margin:0 0 6px;padding:0}.chip span{white-space:nowrap}
 .newb{margin-right:auto;min-height:40px;padding:0 14px;border:0;cursor:pointer;font:15px Galmuri11,sans-serif;color:#0b2030;background:var(--sand);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .newb:hover{transform:translateY(-1px)}
 .editor{display:flex;flex-direction:column;gap:12px;padding:18px 20px;margin-bottom:10px;background:var(--panel);box-shadow:inset 0 0 0 3px var(--sand)}
@@ -134,7 +168,9 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
       <button data-f="abyss" aria-pressed="false">심해층</button>
     </div>
   </div>
-  <div class="list" id="list"><p class="none">일지를 불러오는 중이에요.</p></div>
+  <div class="jnav"><button id="mPrev" aria-label="이전 달">‹</button><b id="mLabel">December</b><button id="mNext" aria-label="다음 달">›</button><button id="mToday" class="today-b">오늘</button></div>
+  <div class="cal" id="jcal"><p class="none">일지를 불러오는 중이에요.</p></div>
+  <p class="calnote">날짜를 누르면 그날 일지가 나와요. 칸 색은 그날의 층이에요.</p>
 </section>
 <footer class="band wrap foot">일지는 저장소의 <a href="https://github.com/galgalrobot/playground/blob/main/JOURNAL.md">JOURNAL.md</a>에 저장돼요. 주인장 모드에서는 이 페이지에서 바로 써요. 픽셀아트는 코드로 직접 그렸어요.</footer>
 <script src="gh-store.js"></script>
@@ -294,11 +330,45 @@ function renderDive(){
  $('#dive').innerHTML=Array.from({length:28},(_,i)=>{const d=addD(end,i-27),e=byDay[key(d)],lab=(i%7===0||i===27)?`${d.getMonth()+1}/${d.getDate()}`:'';
   return `<div class="dcol${+d===+today?' today':''}" title="${d.getMonth()+1}/${d.getDate()} ${e?LAYER[e.layer].name:'기록 없음'}"><div class="well">${e?`<i class="${e.layer}"></i>`:''}</div><span>${lab}</span></div>`}).join('');
 }
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+let calM=(()=>{const t=t0();return new Date(t.getFullYear(),t.getMonth(),1)})();
+function byDay(){const o={};data.entries.forEach(e=>{const k=key(e.date);(o[k]=o[k]||[]).push(e)});return o}
+const snip=e=>{const l=e.lines.find(x=>x.trim())||'';return l.replace(/^\s*[-*]\s+/,'').trim()};
+function paintIcons(root){root.querySelectorAll('canvas[data-k]').forEach(c=>{const b=iconBuf(c.dataset.k,c.dataset.w);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)})}
 function renderList(){
- const list=data.entries.filter(e=>filter==='all'||e.layer===filter);
- $('#newBtn').hidden=!OWN();$('#list').innerHTML=list.length?list.map((e,i)=>`<article class="entry px ${e.layer}"><div class="when"><b>${e.date.getDate()}</b><span>${e.date.getFullYear()}.${e.date.getMonth()+1} · ${DAY[e.date.getDay()]}</span><canvas data-k="${LAYER[e.layer].icon}" data-w="${LAYER[e.layer].water}"></canvas></div><div class="body"><span class="tag ${e.layer}">${LAYER[e.layer].name}</span>${bodyHtml(e.lines)}${OWN()?`<div class="eact"><button data-a="edit" data-ln="${e.ln}">✎ 고치기</button><button data-a="del" data-ln="${e.ln}">× 지우기</button></div>`:''}</div></article>`).join(''):`<p class="none">아직 ${filter==='all'?'':LAYER[filter].name+'에 '}적은 일지가 없어요.</p>`;
- $('#list').querySelectorAll('canvas').forEach(c=>{const b=iconBuf(c.dataset.k,c.dataset.w);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)});
+ const y=calM.getFullYear(),mo=calM.getMonth(),B=byDay(),today=t0();
+ $('#newBtn').hidden=!OWN();
+ $('#mLabel').innerHTML=`<span class="mname">${MON[mo]}</span><span class="mym">${y}.${String(mo+1).padStart(2,'0')}</span>`;
+ const lead=calM.getDay(),days=new Date(y,mo+1,0).getDate(),cells=Math.ceil((lead+days)/7)*7;
+ let h=WD.map((w,i)=>`<b class="wd${i===0?' sun':i===6?' sat':''}">${w}</b>`).join('');
+ for(let c=0;c<cells;c++){const n=c-lead+1;if(n<1||n>days){h+='<span class="mday blank" aria-hidden="true"></span>';continue}
+  const d=new Date(y,mo,n),wd=d.getDay(),es=B[key(d)]||[],e=es.find(x=>filter==='all'||x.layer===filter)||es[0],dim=filter!=='all'&&!es.some(x=>x.layer===filter);
+  const label=`${mo+1}월 ${n}일 ${DAY[wd]}요일${+d===+today?', 오늘':''}, ${e?LAYER[e.layer].name+' 일지 '+es.length+'개':'일지 없음'}`;
+  h+=`<button class="mday${wd===0?' sun':wd===6?' sat':''}${+d===+today?' today':''}${d>today?' future':''}${e?' '+e.layer:''}${dim?' dim':''}" data-d="${+d}" aria-label="${label}"><span class="n">${n}</span>${e?`<i class="tag ${e.layer}">${LAYER[e.layer].name}</i><span class="snip">${esc(snip(e))}</span>`:''}${es.length>1?`<span class="more">+${es.length-1}</span>`:''}</button>`}
+ $('#jcal').innerHTML=h;refreshDay();
 }
+/* 날짜 창 */
+let dlg=null,dlgD=null,dlgFrom=null;
+function dayEntries(d){return byDay()[key(d)]||[]}
+function fillDay(mode,ed){if(!dlg)return;const d=dlgD,es=dayEntries(d),own=OWN(),card=dlg.querySelector('.dcard');
+ card.innerHTML=`<button class="dclose" aria-label="닫기">×</button><p class="dym">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}</p><h3 id="dTitle">${d.getMonth()+1}월 ${d.getDate()}일 <span>${DAY[d.getDay()]}요일</span></h3>`;
+ if(own&&(mode==='edit'||!es.length)){const f=editor(ed||null,d);card.appendChild(f);f.b.focus();return}
+ card.insertAdjacentHTML('beforeend',es.length?es.map(e=>`<article class="dent ${e.layer}"><canvas data-k="${LAYER[e.layer].icon}" data-w="${LAYER[e.layer].water}" aria-hidden="true"></canvas><div class="body"><span class="tag ${e.layer}">${LAYER[e.layer].name}</span>${bodyHtml(e.lines)}${own?`<div class="eact"><button data-a="edit" data-ln="${e.ln}">✎ 고치기</button><button data-a="del" data-ln="${e.ln}">× 지우기</button></div>`:''}</div></article>`).join('')
+  :`<p class="none">${d>t0()?'아직 오지 않은 날이에요.':'이 날은 적은 일지가 없어요.'}</p>`);
+ paintIcons(card);card.querySelector('.dclose').focus()}
+function openDay(d,from,mode){closeDay();dlgD=d;dlgFrom=from||null;
+ dlg=document.createElement('div');dlg.className='dback';dlg.innerHTML='<div class="dcard" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>';document.body.appendChild(dlg);
+ const es=dayEntries(d);fillDay(mode,mode==='edit'?es[0]:null);
+ dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target.closest('.dclose')){closeDay();return}
+  const b=ev.target.closest('.eact [data-a]');if(!b||!OWN())return;const e=data.entries.find(x=>x.ln===+b.dataset.ln);if(!e)return;
+  if(b.dataset.a==='del')delEntry(e);else fillDay('edit',e)})}
+function closeDay(){if(!dlg)return;dlg.remove();dlg=null;dlgD=null;if(dlgFrom&&dlgFrom.focus)dlgFrom.focus()}
+function refreshDay(){if(dlg&&!dlg.querySelector('.editor'))fillDay()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg&&!document.querySelector('.ggs-back'))closeDay()});
+$('#jcal').addEventListener('click',e=>{const b=e.target.closest('.mday[data-d]');if(b)openDay(new Date(+b.dataset.d),b)});
+const moveM=k=>{calM=new Date(calM.getFullYear(),calM.getMonth()+k,1);renderList()};
+$('#mPrev').addEventListener('click',()=>moveM(-1));$('#mNext').addEventListener('click',()=>moveM(1));
+$('#mToday').addEventListener('click',()=>{const t=t0();calM=new Date(t.getFullYear(),t.getMonth(),1);renderList()});
 function render(){
  if(data.title){$('#title').textContent=data.title;document.title=data.title}
  const n=l=>data.entries.filter(e=>e.layer===l).length;
@@ -313,36 +383,33 @@ const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})()
 const OWN=()=>!!(window.GG&&GG.store&&GG.store.owner()&&!framed);
 let src='';
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function editor(e){const d=e?e.date:t0(),ly=e?e.layer:'mix',body=e?e.lines.join('\n'):'';
+function editor(e,day){const d=e?e.date:(day||t0()),ly=e?e.layer:'mix',body=e?e.lines.join('\n'):'';
  const f=document.createElement('form');f.className='editor px';f.dataset.ln=e?e.ln:'';
- f.innerHTML=`<div class="erow"><label>날짜 <input type="date" name="d" value="${iso(d)}" required></label>
-  <fieldset class="chips"><legend>오늘의 층</legend>${Object.entries(LAYER).map(([k,v])=>`<label class="chip ${k}"><input type="radio" name="l" value="${k}"${k===ly?' checked':''}><span>${v.name}</span></label>`).join('')}</fieldset></div>
+ f.innerHTML=`<input type="hidden" name="d" value="${iso(d)}"><div class="erow"><fieldset class="chips"><legend>오늘의 층</legend>${Object.entries(LAYER).map(([k,v])=>`<label class="chip ${k}"><input type="radio" name="l" value="${k}"${k===ly?' checked':''}><span>${v.name}</span></label>`).join('')}</fieldset></div>
   <textarea name="b" rows="7" placeholder="오늘 있었던 일을 자유롭게 적어요. - 로 시작하면 목록이 돼요." aria-label="일지 내용">${esc(body)}</textarea>
   <div class="erow end"><span class="ehint">Ctrl/⌘ + Enter로 저장</span><button type="button" class="sub" data-a="cancel">취소</button><button class="save">${e?'고친 내용 저장':'일지 저장'}</button></div>`;
  f.addEventListener('submit',ev=>{ev.preventDefault();saveEntry(f)});
- f.querySelector('[data-a=cancel]').onclick=()=>{f.remove();renderList()};
+ f.querySelector('[data-a=cancel]').onclick=()=>{if(e||dayEntries(d).length)fillDay();else closeDay()};
  f.b.addEventListener('keydown',k=>{if(k.key==='Enter'&&(k.metaKey||k.ctrlKey)){k.preventDefault();saveEntry(f)}});
  return f}
 function block(f){const [y,m,d]=f.d.value.split('-'),ly=f.l.value||'mix',body=f.b.value.replace(/\r/g,'').replace(/^##?\s/gm,m=>'\\'+m).trim();
  return [`## ${y}-${m}-${d} · ${LAYER[ly].name}`,...(body?body.split('\n'):[]),'']}
 function commit(L,msg){const prev=src;src=L.join('\n').replace(/\n{3,}/g,'\n\n');data=parse(src);render();
  return GG.store.save('JOURNAL.md',src,msg).catch(err=>{src=err.fresh!=null?err.fresh:prev;data=parse(src);render()})}
-function saveEntry(f){if(!f.d.value){f.d.focus();return}const L=src.split(/\r?\n/),B=block(f),ln=f.dataset.ln;
- if(ln!==''){const e=data.entries.find(x=>x.ln===+ln);if(!e)return;L.splice(e.ln,e.end-e.ln,...B);commit(L,'일지 수정: '+f.d.value)}
+function saveEntry(f){if(!f.d.value)return;f.remove();const L=src.split(/\r?\n/),B=block(f),ln=f.dataset.ln;
+ if(ln!==''){const e=data.entries.find(x=>x.ln===+ln);if(!e)return;L.splice(e.ln,e.end-e.ln,...B);commit(L,'일지 수정: '+f.d.value).then(refreshDay);refreshDay()}
  else{const first=data.entries.length?Math.min(...data.entries.map(x=>x.ln)):-1;
   if(first>=0)L.splice(first,0,...B);else{while(L.length&&!L[L.length-1].trim())L.pop();L.push('',...B)}
-  commit(L,'일지 쓰기: '+f.d.value)}}
+  commit(L,'일지 쓰기: '+f.d.value).then(refreshDay);refreshDay()}}
 function delEntry(e){const d=GG.store.dialog(`<h3>이 일지를 지울까요?</h3><p>${e.date.getMonth()+1}월 ${e.date.getDate()}일 · ${LAYER[e.layer].name}</p><p class="ggs-note">GitHub 기록에는 남아서 나중에 되살릴 수 있어요.</p><div class="ggs-row"><button class="ggs-btn sub" data-a="no">그대로 두기</button><button class="ggs-btn" data-a="yes">지우기</button></div>`);
  d.el.querySelector('[data-a=no]').onclick=d.close;
- d.el.querySelector('[data-a=yes]').onclick=()=>{d.close();const L=src.split(/\r?\n/);L.splice(e.ln,e.end-e.ln);commit(L,'일지 삭제: '+iso(e.date))}}
-$('#newBtn').addEventListener('click',()=>{if(!OWN())return;const old=document.querySelector('.editor');if(old)old.remove();const f=editor(null);$('#list').prepend(f);f.b.focus()});
-$('#list').addEventListener('click',ev=>{const b=ev.target.closest('.eact [data-a]');if(!b||!OWN())return;const e=data.entries.find(x=>x.ln===+b.dataset.ln);if(!e)return;
- if(b.dataset.a==='del')delEntry(e);else{const art=b.closest('article'),f=editor(e);art.replaceWith(f);f.b.focus()}});
+ d.el.querySelector('[data-a=yes]').onclick=()=>{d.close();const L=src.split(/\r?\n/);L.splice(e.ln,e.end-e.ln);commit(L,'일지 삭제: '+iso(e.date)).then(refreshDay);refreshDay()}}
+$('#newBtn').addEventListener('click',()=>{if(!OWN())return;const t=t0();calM=new Date(t.getFullYear(),t.getMonth(),1);renderList();openDay(t,$('#newBtn'),'edit')});
 const plain=()=>fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
 const loadJ=()=>OWN()?GG.store.load('JOURNAL.md').catch(plain):plain();
 if(window.GG&&GG.store&&!framed){const nav=document.querySelector('nav.nav');if(nav)nav.insertBefore(GG.store.button(),nav.querySelector('.ggp-me'));GG.store.onChange(()=>loadJ().then(md=>{src=md;data=parse(md);render()}))}
 loadJ().then(md=>{src=md;data=parse(md);render()})
- .catch(()=>{$('#list').innerHTML='<p class="none">JOURNAL.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
+ .catch(()=>{$('#jcal').innerHTML='<p class="none">JOURNAL.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 }
 </script>
 <script src="profile.js"></script>
