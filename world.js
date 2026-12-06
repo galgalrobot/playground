@@ -225,6 +225,18 @@ html.gg-world .gw-hud{position:absolute;left:64px;top:50%;transform:translateY(-
 html.gg-world .gw-hud b{font-weight:400;color:var(--gw-ink);padding:5px 8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(92,200,216,.45)}
 html.gg-world .gw-gh{pointer-events:auto;font:12px/1 Galmuri11,sans-serif;color:#06141e!important;background:var(--gw-acc);padding:7px 9px;box-shadow:0 0 0 2px var(--gw-line),0 3px 0 2px var(--gw-line);text-decoration:none!important}
 html.gg-world .gw-gh:hover{background:var(--gw-sand)}
+/* 휴대폰 */
+@media (pointer:coarse){html.gg-world .gw-menu-hint{display:none}}
+@media (max-width:600px){
+ html.gg-world #header .gw-gh{display:none}
+ html.gg-world .gw-menu-hint{display:none}
+ html.gg-world .cover-list .inner,html.gg-world .cover-gallery .inner{padding:20px 14px!important}
+ html.gg-world .cover-list li a{padding:18px 0!important}
+ html.gg-world .cover-list figure{width:84px!important;height:84px!important;margin-left:12px!important}
+ html.gg-world .cover-list figure img{width:100%!important;height:100%!important;object-fit:cover}
+ html.gg-world #content > .inner.gw-paper{padding:22px 14px!important;margin:12px 6px 36px!important}
+ html.gg-world .gw-paper .entry-content{padding-left:2px!important;padding-right:2px!important}
+}
 @media (max-width:1000px){html.gg-world .gw-hud b:nth-of-type(odd){display:none}}
 @media (max-width:760px){html.gg-world .gw-hud b{display:none}html.gg-world .gw-gh{padding:6px 7px}}
 
