@@ -79,6 +79,18 @@ function geoW(){const HZ=Math.round(VH*.66),lift=Math.max(10,Math.round(VH*.1)),
 function fern(b,x,base,h,c,c2){for(let j=0;j<h;j++){px(b,x,base-j,c2);if(j>1&&j%2===0){const s=j%4?1:-1;for(let k=1;k<=Math.ceil((h-j)/2)+1;k++)px(b,x+s*k,base-j-Math.round(k*.5),c)}}}
 function palm(b,x,base,h,E){for(let i=0;i<h;i++){px(b,x+Math.round(Math.sin(i*.18)*1.2),base-i,i%3?'#6a4428':'#8a5a34');px(b,x+1+Math.round(Math.sin(i*.18)*1.2),base-i,'#4a2e1c')}
  const tx=x+Math.round(Math.sin(h*.18)*1.2),t=base-h;[[-1,0],[1,0],[-1,-.7],[1,-.7],[-.4,-1],[.5,-1],[-1,.5],[1,.5]].forEach(([dx,dy],j)=>{for(let k=1;k<8;k++)px(b,tx+dx*k+(dx>0),t+dy*k*.6+k*k*.1,j%2?E.grass:E.plant)})}
+/* 플레이어: 초록 바다거북. 위에서는 해변을 걷고, 스크롤하면 바다로 따라 내려와요 */
+const TP={shell:'#3fae4a',shell2:'#2a8a3a',rim:'#1f6a2c',scute:'#8ad860',belly:'#e8e0a0',skin:'#6ad27a',skin2:'#3a9a4a',eye:'#0b1620'};
+let me=null;
+function turtle(b,x,y,t,f,swim){x=Math.round(x);y=Math.round(y);const X=dx=>x+(f?-dx:dx);
+ const flip=(x0,y0,len,ph,big)=>{const a=swim?Math.sin(t*.45+ph):Math.sin(t*.6+ph)*.35;for(let i=0;i<len;i++){const px0=x0+(f?i*.9:-i*.9)*(big?1:.7),py=y0+i*(swim?(.25+a*.6):(.8+a));px(b,px0,py,i===len-1?TP.skin2:TP.skin);px(b,px0,py+1,TP.skin2)}};
+ flip(X(-6),y+2,swim?5:3,1.6,0);
+ for(let dy=-5;dy<=2;dy++)for(let dx=-9;dx<=9;dx++){if(dx*dx/81+(dy<0?dy*dy/25:dy*dy/4)>1)continue;
+  let c=dy>=1?TP.belly:dy<=-4?TP.scute:TP.shell;if(dy<1&&dy>-4&&(Math.abs(dx)%5===0||dy===-2))c=TP.shell2;if(dy===0)c=TP.rim;px(b,X(dx),y+dy,c)}
+ for(let ay=-2;ay<=1;ay++)for(let ax=-2;ax<=2;ax++)if(ax*ax/4+ay*ay/3<=1)px(b,X(11+ax),y-1+ay,ay<0?TP.skin:TP.skin2);
+ px(b,X(12),y-2,TP.eye);px(b,X(10),y,TP.skin2);px(b,X(13),y,'#c0505a');
+ flip(X(5),y+2,swim?7:3,0,1);
+ if(!swim){px(b,X(-3),y+3+(Math.floor(t/3)%2),TP.skin2);px(b,X(4),y+3+(Math.floor(t/3+1)%2),TP.skin2)}}
 function buildW(){
  const E=envW(),b=new Buf(W,WH),r=rng(77),g=geoW(),{HZ,lift,LX,FL,shore,cliff,top}=g;G=g;
  // 하늘
@@ -121,7 +133,7 @@ function buildW(){
  bg=b;frame=new Buf(W,VH);img=new ImageData(new Uint8ClampedArray(frame.d.buffer),W,VH);
 }
 function spawnW(){
- const{HZ,LX,FL,top}=G,r=rng(13);mobs=[];
+ const{HZ,LX,FL,top}=G,r=rng(13);mobs=[];me={x:LX*.55,y:top-3,f:false};
  const land=(k,x,v)=>mobs.push({k,x,y:top-SP[k].rows.length+1,v,ph:r()*6,land:1,min:2,max:LX-sw(k)-2});
  land('rex',LX*.45,.22);land('sauro',LX*.08,.08);if(W>200)land('dino',LX*.7,-.3);
  for(let i=0;i<3;i++)mobs.push({k:'ptero',x:r()*W,y:Math.round(VH*.12+r()*HZ*.35),v:(.35+r()*.3)*(i%2?-1:1),ph:r()*6});
@@ -134,7 +146,7 @@ function spawnW(){
 }
 function drawW(){
  if(!bg)return;const E=envW(),{HZ,FL}=G,t=tick,c=Math.max(0,Math.min(WH-VH,Math.round(cam)));
- frame.d.set(bg.d.subarray(c*W,(c+VH)*W));
+ frame.d.set(bg.d.subarray(c*W,(c+VH)*W));mobs=mobs.filter(m=>m.life==null||(m.life>0&&m.y>HZ+1));
  const P2=(x,y,col)=>px(frame,x,y-c,col),on=(y,h)=>y+h>=c&&y-h<=c+VH;
  // 수면 반짝임과 해 그림자
  if(on(HZ,6)){const sx=Math.round(W*.8);for(let k=1;k<5;k++){const w=Math.max(1,Math.round(VH*E.sunR*(1.2-k*.2)));const o=Math.round(Math.sin(t*.3+k)*2);for(let i=-w;i<w;i++)P2(sx+i+o,HZ+k*2,mix(E.sun,E.water[0],.35+k*.1))}
@@ -150,7 +162,7 @@ function drawW(){
     for(let q=0;q<3;q++){const d=(f?-1:1)*(3+q*3+(t%4)),rx=X(29)+d,ry=Y+4;px(frame,rx,ry-1-q,'#fff6d8');px(frame,rx+(f?1:-1),ry,'#fff6d8');px(frame,rx,ry+1+q,'#fff6d8')}}
    continue}
   if(m.k!=='bub'){m.x+=m.v;const span=48;if(m.v>0&&m.x>W+span)m.x=-span;if(m.v<0&&m.x<-span)m.x=W+span}
-  else{m.y-=m.v;if(m.y<HZ+2){m.y=FL-3;m.x=Math.random()*W}}
+  else{m.y-=m.v;if(m.life!=null)m.life--;else if(m.y<HZ+2){m.y=FL-3;m.x=Math.random()*W}}
   if(!on(m.y,40))continue;
   const bob=Math.round(Math.sin(t*.1+m.ph)*1.5),f=m.v<0,y=m.y-c+bob;
   if(m.k==='ammo'||m.k==='nauti'){ammo(frame,m.x,y,m.R,m.c,!f,m.k==='nauti');if(m.k==='nauti'&&(t+Math.round(m.ph*10))%16<8)px(frame,Math.round(m.x)+(f?-m.R-2:m.R+2),y-2,'#fff3a0')}
@@ -158,6 +170,16 @@ function drawW(){
   else if(m.k==='fish'){for(let j=0;j<7;j++){const fx=Math.round(m.x+(j%4)*4-(j>3?2:0)),fy=y+(j>3?3:0)+Math.round(Math.sin(t*.2+j)*.6);px(frame,fx,fy,m.c);px(frame,fx+(f?1:-1),fy,mix(m.c,'#000000',.3))}}
   else if(m.k==='bub')px(frame,Math.round(m.x+Math.sin(t*.2+m.ph)),m.y-c,'#bfeaf0');
   else sprite(frame,m.k,m.x,y,f)}
+ if(me){const{top,LX,shore,HZ,cliff}=G,margin=W>=300?W-16:Math.round(W*.82);
+  const sp=c/(VH*.35);let tx,ty;
+  if(sp<.5){tx=LX*.55+(LX-4-LX*.55)*(sp/.5);ty=top-3}
+  else if(sp<1){const k=(sp-.5)/.5;tx=LX+(shore+8-LX)*k;ty=top-3+(HZ+3-top)*k}
+  else{ty=Math.min(Math.max(HZ+4,c+VH*.6),G.FL-8);tx=Math.max(cliff(ty)+14,margin)}
+  const dx=tx-me.x;me.x+=dx*.06;me.y+=(ty-me.y)*.12;if(Math.abs(dx)>.6)me.f=dx<0;
+  const swim=me.y>HZ+1,yy=me.y-c+(swim?Math.round(Math.sin(t*.12)*1.5):0);
+  if(yy>-12&&yy<VH+12){turtle(frame,me.x,yy,t,me.f,swim);
+   const ay=yy-10+(Math.floor(t/5)%2);for(let i=-2;i<=2;i++)px(frame,Math.round(me.x)+i,ay,'#ffd27a');for(let i=-1;i<=1;i++)px(frame,Math.round(me.x)+i,ay+1,'#ffd27a');px(frame,Math.round(me.x),ay+2,'#ffd27a');
+   if(swim&&t%10===0)mobs.push({k:'bub',x:me.x+(me.f?-12:12),y:me.y-3,v:.4,ph:0,life:45})}}
  ctx.putImageData(img,0,0);
 }
 function camTarget(){const de=document.documentElement,max=Math.max(1,de.scrollHeight-innerHeight);return Math.min(1,Math.max(0,scrollY/max))*(WH-VH)}
@@ -189,7 +211,10 @@ html.gg-world #header h1 a::before{content:'';width:26px;height:26px;background:
 html.gg-world #header .mobile-menu,html.gg-world #header .search,html.gg-world #header [class*=search] button{filter:invert(1) brightness(1.3)}
 html.gg-world .gw-hud{position:absolute;right:64px;top:50%;transform:translateY(-50%);display:flex;gap:10px;align-items:center;font:12px/1 Galmuri11,sans-serif;color:var(--gw-mute);pointer-events:none}
 html.gg-world .gw-hud b{font-weight:400;color:var(--gw-ink);padding:5px 8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(92,200,216,.45)}
-@media (max-width:760px){html.gg-world .gw-hud{display:none}}
+html.gg-world .gw-hud{right:150px}
+html.gg-world .gw-gh{position:absolute;right:60px;top:50%;transform:translateY(-50%);font:12px/1 Galmuri11,sans-serif;color:#06141e!important;background:var(--gw-acc);padding:7px 9px;box-shadow:0 0 0 2px var(--gw-line),0 3px 0 2px var(--gw-line);text-decoration:none!important}
+html.gg-world .gw-gh:hover{background:var(--gw-sand)}
+@media (max-width:760px){html.gg-world .gw-hud{display:none}html.gg-world .gw-gh{right:52px;padding:6px 7px}}
 
 /* 사이드 메뉴 */
 html.gg-world #header .menu{background:#0a1a32!important;box-shadow:3px 0 0 var(--gw-line),6px 0 0 rgba(92,200,216,.45)!important;color:var(--gw-ink)}
@@ -239,8 +264,10 @@ const COVER_TITLES={'리스트':'최근 탐험 기록','갤러리':'발견한 �
 function hud(){const h=document.getElementById('header');if(!h||h.querySelector('.gw-hud'))return;
  const n=(document.querySelector('#header .link_tit .c_cnt')||{}).textContent||'';const T=TOD[todNow];
  const d=document.createElement('div');d.className='gw-hud';d.setAttribute('aria-hidden','true');
- d.innerHTML=`<b>${T.name}</b><b>기록 ${n.replace(/[()]/g,'')||0}</b><b>중생대</b>`;h.appendChild(d)}
+ d.innerHTML=`<b>${T.name}</b><b>기록 ${n.replace(/[()]/g,'')||0}</b><b>중생대</b>`;h.appendChild(d);
+ const g=document.createElement('a');g.className='gw-gh';g.href='https://github.com/galgalrobot';g.target='_blank';g.rel='noopener';g.textContent='GitHub ↗';h.appendChild(g)}
 function tidy(){
+ document.querySelectorAll('.cover-footer nav ul').forEach(u=>{if(u.querySelector('.gw-gh-li'))return;const li=document.createElement('li');li.className='gw-gh-li';li.innerHTML='<a href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub</a>';u.appendChild(li)});
  document.querySelectorAll('.cover-list h2,.cover-gallery h2').forEach(h=>{const m=h.textContent.trim().match(/^(리스트|갤러리) 예시/);if(m)h.textContent=COVER_TITLES[m[1]]});
  document.querySelectorAll('#content > .inner').forEach(i=>{if(i.querySelector('.hgroup,#article-view,.post-item,article,li')||i.textContent.trim().length>40)i.classList.add('gw-paper')});
  document.querySelectorAll('.cover-slider .btn.view').forEach(b=>{if(b.textContent.trim()==='더보기')b.textContent='▶ 퀘스트 로그 열기'});
