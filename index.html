@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>겨울방학 퀘스트 로그</title>
+<title>galgalrobot의 공룡시대</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
 /* 할 일은 TODO.md에서 고쳐요. 이 파일은 화면만 그려요.
@@ -66,8 +66,8 @@ li:last-child{border-bottom:0}
 <body data-era="tri">
 <header class="band top">
   <div>
-    <h1 id="title">겨울방학 퀘스트 로그</h1>
-    <p>방학 동안 깰 퀘스트 목록이에요. 체크할수록 바다가 트라이아스기에서 쥐라기, 백악기로 흘러가요.</p>
+    <h1 id="title">galgalrobot의 공룡시대</h1>
+    <p>공부하고 정리할 퀘스트 목록이에요. 체크할수록 바다가 트라이아스기에서 쥐라기, 백악기로 흘러가요.</p>
   </div>
   <div class="stats">
     <div class="st px"><b id="sDone">0/0</b><span>완료한 할 일</span></div>
@@ -91,7 +91,7 @@ li:last-child{border-bottom:0}
 <main class="band grid" id="grid"></main>
 <footer class="band foot">할 일 목록은 저장소의 TODO.md에서 관리해요. 픽셀아트는 코드로 직접 그렸어요.</footer>
 <script type="text/markdown" id="fallback">
-# 겨울방학 퀘스트 로그
+# galgalrobot의 공룡시대
 
 개강: 2027-03-02
 
@@ -151,7 +151,7 @@ li:last-child{border-bottom:0}
 - [ ] 공부한 내용 주 2회 포스팅
 
 ## 공룡 시대 메모 · 초기 공룡
-- [ ] 방학 끝나면 회고 글 한 편 쓰기
+- [ ] 이번 시즌 회고 글 한 편 쓰기
 </script>
 <script>
 {
@@ -302,7 +302,7 @@ function stats(){
  document.body.dataset.era=shown;
  $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs;$('#xpBar').style.width=pct+'%';
  const nx=p<.4?['쥐라기',.4]:p<.75?['백악기',.75]:null;
- $('#eNext').textContent=nx?`${nx[0]}까지 할 일 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
+ $('#eNext').textContent=nx?`${nx[0]}까지 할 일 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 클리어!';
 }
 document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;auto=v==='auto';if(!auto&&v!==shown){shown=v;if(bw){build();spawn();draw()}}
  document.querySelectorAll('.eras button').forEach(o=>o.setAttribute('aria-pressed',o===b));stats()}));
