@@ -127,9 +127,12 @@ function meTip(){tip=document.createElement('div');tip.className='gw-me';tip.set
 function showTip(){clearTimeout(tipHide);me.hold=1;const s=me.sr,w=240,x=Math.min(innerWidth-w-12,Math.max(12,me.sx-w/2)),above=me.sy-14*s-150>8;
  tip.style.left=x+'px';tip.style.top=(above?me.sy-14*s-150:me.sy+12*s)+'px';tip.classList.add('on');document.documentElement.classList.add('gw-me-hover')}
 function hideTip(ms){clearTimeout(tipHide);tipHide=setTimeout(()=>{tip.classList.remove('on');if(me)me.hold=0;document.documentElement.classList.remove('gw-me-hover')},ms||120)}
+/* 화면에 보이는 글 창들의 좌우 끝 (거북이가 피해 다닐 곳) */
+function trackCol(){const vis=[...document.querySelectorAll('.gw-paper,.cover-list .inner,.cover-gallery .inner')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.bottom>0&&r.top<innerHeight);
+ window.__gwCol=vis.length?{l:Math.min(...vis.map(r=>r.left)),r:Math.max(...vis.map(r=>r.right))}:null}
 function boot(){
  const st=document.createElement('style');st.id='gg-world-css';st.textContent=CSS;document.head.appendChild(st);
  if(!document.querySelector('link[href*="galmuri"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css';document.head.appendChild(l)}
- document.documentElement.classList.add('gg-world');tidy();menu();hud();startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
+ document.documentElement.classList.add('gg-world');tidy();menu();hud();trackCol();addEventListener('scroll',trackCol,{passive:true});addEventListener('resize',trackCol);startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

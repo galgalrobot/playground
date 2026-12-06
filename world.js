@@ -179,8 +179,12 @@ function drawW(){
   const sp=c/(VH*.35);let tx,ty;
   if(sp<.5){tx=LX*.55+(LX-4-LX*.55)*(sp/.5);ty=top-3}
   else if(sp<1){const k=(sp-.5)/.5;tx=LX+(shore+8-LX)*k;ty=top-3+(HZ+3-top)*k}
-  else{if(!me.g||(t>me.gt&&!me.hold)){me.g={x:Math.random(),y:Math.random()};me.gt=t+80+Math.floor(Math.random()*120)}
-   ty=Math.min(Math.max(HZ+6,c+VH*(.22+me.g.y*.6)),G.FL-8);const lo=cliff(ty)+14,hi=W-14;tx=lo+(hi-lo)*me.g.x}
+  else{if(!me.g||(t>me.gt&&!me.hold)){me.g={x:Math.random(),y:Math.random(),side:Math.random()<.5?0:1};me.gt=t+80+Math.floor(Math.random()*120)}
+   ty=Math.min(Math.max(HZ+6,c+VH*(.22+me.g.y*.6)),G.FL-8);
+   /* 글 창 뒤로 숨지 않게: 창 양옆 빈 바다에서만 떠다녀요 */
+   const sc=innerWidth/W,col=window.__gwCol,edge=cliff(ty)+14,Z=[];
+   if(col){const L0=edge,L1=Math.floor(col.l/sc)-10,R0=Math.ceil(col.r/sc)+10,R1=W-14;if(L1-L0>=4)Z.push([L0,L1]);if(R1-R0>=4)Z.push([R0,R1])}else Z.push([edge,W-14]);
+   const z=Z.length?Z[Math.min(Z.length-1,me.g.side)]:[W-14,W-14];tx=z[0]+(z[1]-z[0])*me.g.x}
   const sea=sp>=1&&me.y>HZ+1,k1=sea?.012:.06,k2=sea?.015:.12,dx=tx-me.x;if(!me.hold){me.x+=dx*k1;me.y+=(ty-me.y)*k2}if(Math.abs(dx)>(sea?3:.6))me.f=dx<0;
   const swim=me.y>HZ+1,yy=me.y-c+(swim?Math.round(Math.sin(t*.12)*2+Math.sin(t*.047)*1.5):0);
   const sc=innerWidth/W;me.sx=me.x*sc;me.sy=(yy-1)*sc;me.sr=sc;me.vis=yy>-12&&yy<VH+12;
@@ -330,10 +334,13 @@ function meTip(){tip=document.createElement('div');tip.className='gw-me';tip.set
 function showTip(){clearTimeout(tipHide);me.hold=1;const s=me.sr,w=240,x=Math.min(innerWidth-w-12,Math.max(12,me.sx-w/2)),above=me.sy-14*s-150>8;
  tip.style.left=x+'px';tip.style.top=(above?me.sy-14*s-150:me.sy+12*s)+'px';tip.classList.add('on');document.documentElement.classList.add('gw-me-hover')}
 function hideTip(ms){clearTimeout(tipHide);tipHide=setTimeout(()=>{tip.classList.remove('on');if(me)me.hold=0;document.documentElement.classList.remove('gw-me-hover')},ms||120)}
+/* 화면에 보이는 글 창들의 좌우 끝 (거북이가 피해 다닐 곳) */
+function trackCol(){const vis=[...document.querySelectorAll('.gw-paper,.cover-list .inner,.cover-gallery .inner')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.bottom>0&&r.top<innerHeight);
+ window.__gwCol=vis.length?{l:Math.min(...vis.map(r=>r.left)),r:Math.max(...vis.map(r=>r.right))}:null}
 function boot(){
  const st=document.createElement('style');st.id='gg-world-css';st.textContent=CSS;document.head.appendChild(st);
  if(!document.querySelector('link[href*="galmuri"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css';document.head.appendChild(l)}
- document.documentElement.classList.add('gg-world');tidy();menu();hud();startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
+ document.documentElement.classList.add('gg-world');tidy();menu();hud();trackCol();addEventListener('scroll',trackCol,{passive:true});addEventListener('resize',trackCol);startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
