@@ -297,7 +297,7 @@ function renderCal(){
   items.forEach(t=>{wn++;if(t.done)wd++});
   return `<section class="day${isT?' today':''}${out?' off':''}"><h3><b>${k}</b> ${DAY[d.getDay()]}${isT?' · 오늘':''}</h3>${items.length?`<ul>${items.map(t=>`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${t.cat?`<em style="--c:${catColor(t.cat)}">${esc(t.cat)}</em>`:''}${esc(t.t)}</span></li>`).join('')}</ul>`:`<p class="none">${out?'방학 밖':'비어 있음'}</p>`}</section>`}).join('');
  $('#sWeek').textContent=wn?wd+'/'+wn:'0/0';
- const on=$('#wkChips [aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+ const on=$('#wkChips [aria-pressed=true]'),box=$('#wkChips');if(on)box.scrollLeft+=on.getBoundingClientRect().left-box.getBoundingClientRect().left-16;
 }
 function renderGoals(){
  $('#goals').innerHTML=state.groups.map(g=>{const all=g.quests.flatMap(q=>q.tasks),d=all.filter(t=>t.done).length;
