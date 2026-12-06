@@ -76,6 +76,23 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
 .body p{margin:0 0 8px;max-width:62ch}
 .body ul{margin:0 0 8px;padding-left:1.2em}
 .none{margin:0;color:var(--mute);font-size:14px}
+.newb{margin-right:auto;min-height:40px;padding:0 14px;border:0;cursor:pointer;font:15px Galmuri11,sans-serif;color:#0b2030;background:var(--sand);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.newb:hover{transform:translateY(-1px)}
+.editor{display:flex;flex-direction:column;gap:12px;padding:18px 20px;margin-bottom:10px;background:var(--panel);box-shadow:inset 0 0 0 3px var(--sand)}
+.editor .erow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.editor .erow.end{justify-content:flex-end}
+.editor label{font-size:14px;color:var(--mute)}
+.editor input[type=date],.editor textarea{font:15px/1.6 Galmuri11,sans-serif;color:var(--ink);background:var(--deep);border:0;box-shadow:inset 0 0 0 2px var(--line);padding:8px 10px;color-scheme:dark}
+.editor textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:140px}
+.editor input:focus,.editor textarea:focus{outline:0;box-shadow:inset 0 0 0 2px var(--sand)}
+.chips{display:flex;gap:6px;border:0;margin:0;padding:0}.chips legend{float:left;margin-right:6px;font-size:14px;color:var(--mute);line-height:36px}
+.chip input{position:absolute;opacity:0}.chip span{display:inline-block;padding:7px 12px;font-size:14px;color:var(--ink);background:var(--deep);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}
+.chip input:checked+span{color:#0b2030;box-shadow:none}.chip.mix input:checked+span{background:var(--mix)}.chip.thermo input:checked+span{background:var(--thermo);color:#fff}.chip.abyss input:checked+span{background:var(--abyss);color:#fff;box-shadow:inset 0 0 0 2px #6a8ad0}
+.chip input:focus-visible+span{outline:3px solid var(--sand);outline-offset:2px}
+.editor button{min-height:40px;padding:0 14px;border:0;cursor:pointer;font:14px Galmuri11,sans-serif;color:#0b2030;background:var(--sand)}.editor button.sub{background:var(--mute)}
+.ehint{margin-right:auto;font-size:12px;color:var(--mute)}
+.eact{display:flex;gap:6px;margin-top:10px;opacity:.55}.entry:hover .eact,.eact:focus-within{opacity:1}
+.eact button{padding:5px 9px;border:0;cursor:pointer;font:12px Galmuri11,sans-serif;color:var(--ink);background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px var(--line)}.eact button:hover{color:#0b2030;background:var(--sand)}
+
 .foot{padding-top:18px;padding-bottom:36px;font-size:13px;color:var(--mute);border-top:2px dashed rgba(157,188,203,.18);margin-top:20px}
 @media(max-width:600px){.zone{padding:4px 8px;max-width:58%}.zone b{font-size:15px}.zone span{display:none}.st{min-width:0;flex:1;padding:8px 10px}.stats{width:100%}.dcol span{font-size:11px}.entry{grid-template-columns:minmax(0,1fr);gap:8px}.when{display:flex;align-items:center;gap:10px;text-align:left}.when canvas{margin:0}}
 </style>
@@ -109,7 +126,7 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
   <div class="legend"><span><i style="background:var(--mix)"></i>혼합층 · 기분 좋음</span><span><i style="background:var(--thermo)"></i>수온약층 · 그저 그럼</span><span><i style="background:var(--abyss)"></i>심해층 · 가라앉음</span></div>
 </section>
 <section class="band wrap sec" aria-labelledby="listH">
-  <div class="sech"><h2 id="listH">일지</h2>
+  <div class="sech"><h2 id="listH">일지</h2><button id="newBtn" class="newb" hidden>+ 일지 쓰기</button>
     <div class="filters" id="filters">
       <button data-f="all" aria-pressed="true">전체</button>
       <button data-f="mix" aria-pressed="false">혼합층</button>
@@ -119,7 +136,8 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
   </div>
   <div class="list" id="list"><p class="none">일지를 불러오는 중이에요.</p></div>
 </section>
-<footer class="band wrap foot">일지는 저장소의 <a href="https://github.com/galgalrobot/playground/blob/main/JOURNAL.md">JOURNAL.md</a>에서 써요. 픽셀아트는 코드로 직접 그렸어요.</footer>
+<footer class="band wrap foot">일지는 저장소의 <a href="https://github.com/galgalrobot/playground/blob/main/JOURNAL.md">JOURNAL.md</a>에 저장돼요. 주인장 모드에서는 이 페이지에서 바로 써요. 픽셀아트는 코드로 직접 그렸어요.</footer>
+<script src="gh-store.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -249,14 +267,16 @@ const addD=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
 const t0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 function parse(md){
  const out={title:'',entries:[]};let e=null;
- md.split(/\r?\n/).forEach(line=>{let m;
-  if((m=line.match(/^#\s+(.+)/))){out.title=m[1].trim();return}
+ const L=md.split(/\r?\n/);L.forEach((line,ln)=>{let m;
+  if((m=line.match(/^#\s+(.+)/))){out.title=m[1].trim();if(e&&e.end==null)e.end=ln;e=null;return}
   if((m=line.match(/^##\s+(.+)/))){const h=m[1],d=h.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/)||h.match(/()(\d{1,2})\/(\d{1,2})/);
+   if(e&&e.end==null)e.end=ln;
    if(!d){e=null;return}
    const date=new Date(d[1]?+d[1]:new Date().getFullYear(),+d[2]-1,+d[3]),rest=h.replace(d[0],'').replace(/^[\s·|:-]+/,'');
-   e={date,layer:layerOf(rest),label:rest.trim(),lines:[]};out.entries.push(e);return}
+   e={date,layer:layerOf(rest),label:rest.trim(),lines:[],ln};out.entries.push(e);return}
   if(e&&!line.startsWith('>'))e.lines.push(line);
  });
+ if(e&&e.end==null)e.end=L.length;
  out.entries.forEach(e=>{while(e.lines.length&&!e.lines[e.lines.length-1].trim())e.lines.pop();while(e.lines.length&&!e.lines[0].trim())e.lines.shift()});
  out.entries.sort((a,b)=>b.date-a.date);
  return out;
@@ -276,7 +296,7 @@ function renderDive(){
 }
 function renderList(){
  const list=data.entries.filter(e=>filter==='all'||e.layer===filter);
- $('#list').innerHTML=list.length?list.map((e,i)=>`<article class="entry px ${e.layer}"><div class="when"><b>${e.date.getDate()}</b><span>${e.date.getFullYear()}.${e.date.getMonth()+1} · ${DAY[e.date.getDay()]}</span><canvas data-k="${LAYER[e.layer].icon}" data-w="${LAYER[e.layer].water}"></canvas></div><div class="body"><span class="tag ${e.layer}">${LAYER[e.layer].name}</span>${bodyHtml(e.lines)}</div></article>`).join(''):`<p class="none">아직 ${filter==='all'?'':LAYER[filter].name+'에 '}적은 일지가 없어요.</p>`;
+ $('#newBtn').hidden=!OWN();$('#list').innerHTML=list.length?list.map((e,i)=>`<article class="entry px ${e.layer}"><div class="when"><b>${e.date.getDate()}</b><span>${e.date.getFullYear()}.${e.date.getMonth()+1} · ${DAY[e.date.getDay()]}</span><canvas data-k="${LAYER[e.layer].icon}" data-w="${LAYER[e.layer].water}"></canvas></div><div class="body"><span class="tag ${e.layer}">${LAYER[e.layer].name}</span>${bodyHtml(e.lines)}${OWN()?`<div class="eact"><button data-a="edit" data-ln="${e.ln}">✎ 고치기</button><button data-a="del" data-ln="${e.ln}">× 지우기</button></div>`:''}</div></article>`).join(''):`<p class="none">아직 ${filter==='all'?'':LAYER[filter].name+'에 '}적은 일지가 없어요.</p>`;
  $('#list').querySelectorAll('canvas').forEach(c=>{const b=iconBuf(c.dataset.k,c.dataset.w);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)});
 }
 function render(){
@@ -288,7 +308,40 @@ function render(){
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(o=>o.setAttribute('aria-pressed',o===b));renderList()});
 
 size();requestAnimationFrame(loop);renderDive();
-fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(md=>{data=parse(md);render()})
+/* ---------- 주인장 모드: 노션처럼 바로 쓰고 고치고 지우기 ---------- */
+const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const OWN=()=>!!(window.GG&&GG.store&&GG.store.owner()&&!framed);
+let src='';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function editor(e){const d=e?e.date:t0(),ly=e?e.layer:'mix',body=e?e.lines.join('\n'):'';
+ const f=document.createElement('form');f.className='editor px';f.dataset.ln=e?e.ln:'';
+ f.innerHTML=`<div class="erow"><label>날짜 <input type="date" name="d" value="${iso(d)}" required></label>
+  <fieldset class="chips"><legend>오늘의 층</legend>${Object.entries(LAYER).map(([k,v])=>`<label class="chip ${k}"><input type="radio" name="l" value="${k}"${k===ly?' checked':''}><span>${v.name}</span></label>`).join('')}</fieldset></div>
+  <textarea name="b" rows="7" placeholder="오늘 있었던 일을 자유롭게 적어요. - 로 시작하면 목록이 돼요." aria-label="일지 내용">${esc(body)}</textarea>
+  <div class="erow end"><span class="ehint">Ctrl/⌘ + Enter로 저장</span><button type="button" class="sub" data-a="cancel">취소</button><button class="save">${e?'고친 내용 저장':'일지 저장'}</button></div>`;
+ f.addEventListener('submit',ev=>{ev.preventDefault();saveEntry(f)});
+ f.querySelector('[data-a=cancel]').onclick=()=>{f.remove();renderList()};
+ f.b.addEventListener('keydown',k=>{if(k.key==='Enter'&&(k.metaKey||k.ctrlKey)){k.preventDefault();saveEntry(f)}});
+ return f}
+function block(f){const [y,m,d]=f.d.value.split('-'),ly=f.l.value||'mix',body=f.b.value.replace(/\r/g,'').replace(/^##?\s/gm,m=>'\\'+m).trim();
+ return [`## ${y}-${m}-${d} · ${LAYER[ly].name}`,...(body?body.split('\n'):[]),'']}
+function commit(L,msg){const prev=src;src=L.join('\n').replace(/\n{3,}/g,'\n\n');data=parse(src);render();
+ return GG.store.save('JOURNAL.md',src,msg).catch(err=>{src=err.fresh!=null?err.fresh:prev;data=parse(src);render()})}
+function saveEntry(f){if(!f.d.value){f.d.focus();return}const L=src.split(/\r?\n/),B=block(f),ln=f.dataset.ln;
+ if(ln!==''){const e=data.entries.find(x=>x.ln===+ln);if(!e)return;L.splice(e.ln,e.end-e.ln,...B);commit(L,'일지 수정: '+f.d.value)}
+ else{const first=data.entries.length?Math.min(...data.entries.map(x=>x.ln)):-1;
+  if(first>=0)L.splice(first,0,...B);else{while(L.length&&!L[L.length-1].trim())L.pop();L.push('',...B)}
+  commit(L,'일지 쓰기: '+f.d.value)}}
+function delEntry(e){const d=GG.store.dialog(`<h3>이 일지를 지울까요?</h3><p>${e.date.getMonth()+1}월 ${e.date.getDate()}일 · ${LAYER[e.layer].name}</p><p class="ggs-note">GitHub 기록에는 남아서 나중에 되살릴 수 있어요.</p><div class="ggs-row"><button class="ggs-btn sub" data-a="no">그대로 두기</button><button class="ggs-btn" data-a="yes">지우기</button></div>`);
+ d.el.querySelector('[data-a=no]').onclick=d.close;
+ d.el.querySelector('[data-a=yes]').onclick=()=>{d.close();const L=src.split(/\r?\n/);L.splice(e.ln,e.end-e.ln);commit(L,'일지 삭제: '+iso(e.date))}}
+$('#newBtn').addEventListener('click',()=>{if(!OWN())return;const old=document.querySelector('.editor');if(old)old.remove();const f=editor(null);$('#list').prepend(f);f.b.focus()});
+$('#list').addEventListener('click',ev=>{const b=ev.target.closest('.eact [data-a]');if(!b||!OWN())return;const e=data.entries.find(x=>x.ln===+b.dataset.ln);if(!e)return;
+ if(b.dataset.a==='del')delEntry(e);else{const art=b.closest('article'),f=editor(e);art.replaceWith(f);f.b.focus()}});
+const plain=()=>fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
+const loadJ=()=>OWN()?GG.store.load('JOURNAL.md').catch(plain):plain();
+if(window.GG&&GG.store&&!framed){const nav=document.querySelector('nav.nav');if(nav)nav.insertBefore(GG.store.button(),nav.querySelector('.ggp-me'));GG.store.onChange(()=>loadJ().then(md=>{src=md;data=parse(md);render()}))}
+loadJ().then(md=>{src=md;data=parse(md);render()})
  .catch(()=>{$('#list').innerHTML='<p class="none">JOURNAL.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 }
 </script>

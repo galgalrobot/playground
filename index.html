@@ -130,6 +130,19 @@ li:last-child{border-bottom:0}
 .done .box{background:var(--acc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
 .done .box::after{content:"";position:absolute;inset:4px;background:#14202a;clip-path:polygon(0 50%,25% 50%,25% 75%,50% 75%,50% 25%,75% 25%,75% 0,100% 0,100% 25%,75% 25%,75% 50%,50% 50%,50% 100%,25% 100%,25% 75%,0 75%)}
 .tx{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+/* 주인장 모드: 바로 체크하고 고치고 지우기 */
+button.box{border:0;padding:0;cursor:pointer}button.box:hover{box-shadow:inset 0 0 0 3px var(--sand)}
+.dcard li{align-items:flex-start}.dcard button.tx{flex:1;text-align:left;border:0;padding:0;background:none;color:inherit;font:inherit;font-size:15px;cursor:text}
+.dcard button.tx:hover{background:rgba(255,210,122,.08)}
+.dcard .del{flex:none;width:26px;height:26px;border:0;background:none;color:var(--mute);font-size:18px;line-height:1;cursor:pointer;opacity:.5}
+.dcard li:hover .del,.dcard .del:focus-visible{opacity:1}.dcard .del:hover{color:#ff8a8a}
+.dcard form{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.dcard form select,.dcard form input{font:14px Galmuri11,sans-serif;color:var(--ink);background:var(--deep);border:0;box-shadow:inset 0 0 0 2px var(--line);padding:8px}
+.dcard form>*{box-sizing:border-box;min-width:0}
+.dcard form select{flex:1 1 100%;max-width:100%;-webkit-appearance:none;appearance:none;padding-right:34px;cursor:pointer;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23f2da9c' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E") no-repeat right 12px center/10px 6px}.dcard form input{flex:1 1 0}.dcard form button{flex:none}
+.dcard .dhow{overflow-wrap:anywhere;word-break:keep-all}
+.dcard form button{font:13px Galmuri11,sans-serif;padding:8px 10px;border:0;cursor:pointer;color:#14202a;background:var(--sand)}.dcard form button.sub{background:var(--mute)}
+.dcard .addf{margin-top:14px}
 .done .tx{color:var(--mute);text-decoration:line-through;text-decoration-thickness:2px}
 .foot{padding-top:18px;padding-bottom:36px;font-size:13px;color:var(--mute);max-width:1340px;margin:0 auto;border-top:2px dashed rgba(163,199,207,.16)}
 @media(max-width:600px){.hud{position:static;width:auto;margin:0;clip-path:none;box-shadow:none;background:var(--deep);padding:12px 16px}.st{min-width:0;flex:1}.stats{width:100%}}
@@ -174,6 +187,7 @@ li:last-child{border-bottom:0}
   <div id="goals"></div>
 </section>
 <footer class="band foot">목표와 캘린더는 저장소의 <a href="https://github.com/galgalrobot/playground/blob/main/TODO.md">TODO.md</a>에서 관리해요. 픽셀아트는 코드로 직접 그렸어요.</footer>
+<script src="gh-store.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -325,11 +339,11 @@ const DAY='일월화수목금토';
 const pad=d=>d.getMonth()+1+'/'+d.getDate();
 const ymd=s=>{const m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
 function parse(md){
- const out={title:'',start:new Date(2026,11,21),end:new Date(2027,2,2),groups:[],quests:[],days:{}};
+ const out={title:'',start:new Date(2026,11,21),end:new Date(2027,2,2),groups:[],quests:[],days:{},dayAt:{},cal:null,calEnd:null};
  let sec='goals',grp=null,q=null,day=null,first=true;
- md.split(/\r?\n/).forEach(line=>{
+ const L=md.split(/\r?\n/);L.forEach((line,ln)=>{
   let m;
-  if((m=line.match(/^#\s+(.+)/))){const t=m[1].trim();if(first){out.title=t;first=false}else sec=/캘린더|calendar/i.test(t)?'cal':'goals';q=null;day=null;return}
+  if((m=line.match(/^#\s+(.+)/))){const t=m[1].trim();if(first){out.title=t;first=false}else{if(sec==='cal'&&out.calEnd==null)out.calEnd=ln;sec=/캘린더|calendar/i.test(t)?'cal':'goals';if(sec==='cal')out.cal=ln}q=null;day=null;return}
   if((m=line.match(/^개강\s*[:：]\s*(.+)/))){out.end=ymd(m[1])||out.end;return}
   if((m=line.match(/^시작\s*[:：]\s*(.+)/))){out.start=ymd(m[1])||out.start;return}
   if(sec==='goals'){
@@ -337,12 +351,13 @@ function parse(md){
    else if((m=line.match(/^###\s+(.+)/))){const p=m[1].split(/\s*[·|]\s*/),an=(p[1]||'').trim();
     if(!grp){grp={name:'목표',quests:[]};out.groups.push(grp)}
     q={name:p[0].trim(),icon:BYNAME[an]||(ICONS[an]&&an)||'ammo',tasks:[],c:CAT[out.quests.length%CAT.length]};grp.quests.push(q);out.quests.push(q)}
-   else if(q&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/)))q.tasks.push({t:m[2].trim(),done:m[1]!==' '});
+   else if(q&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/)))q.tasks.push({t:m[2].trim(),done:m[1]!==' ',ln});
   }else{
-   if((m=line.match(/^###\s+(\d{1,2})\/(\d{1,2})/))){let y=out.start.getFullYear();if(+m[1]-1<out.start.getMonth())y++;day=pad(new Date(y,+m[1]-1,+m[2]));out.days[day]=out.days[day]||[]}
-   else if(day&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/))){const t=m[2].trim(),k=t.match(/^([^:：]{1,20})[:：]\s*(.+)/);out.days[day].push({cat:k?k[1].trim():'',t:k?k[2]:t,done:m[1]!==' '})}
+   if((m=line.match(/^###\s+(\d{1,2})\/(\d{1,2})/))){let y=out.start.getFullYear();if(+m[1]-1<out.start.getMonth())y++;const dd=new Date(y,+m[1]-1,+m[2]);day=pad(dd);out.days[day]=out.days[day]||[];out.dayAt[day]={ln,d:dd}}
+   else if(day&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/))){const t=m[2].trim(),k=t.match(/^([^:：]{1,20})[:：]\s*(.+)/);out.days[day].push({cat:k?k[1].trim():'',t:k?k[2]:t,done:m[1]!==' ',ln})}
   }
  });
+ if(out.cal!=null&&out.calEnd==null)out.calEnd=L.length;
  return out;
 }
 let state=parse(''),auto=true,week=0;
@@ -379,18 +394,55 @@ function renderCal(){
  $('#sWeek').textContent=wd2+'/'+wn;
 }
 let dlg=null,dlgFrom=null;
-function openDay(ts,btn){
- closeDay();dlgFrom=btn;const d=new Date(ts),I=dayInfo(d),done=I.items.filter(t=>t.done).length;
+let dlgTs=null;
+const OWN=()=>!!(window.GG&&GG.store&&GG.store.owner()&&!framedQ);
+const framedQ=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+function dayCard(d){const I=dayInfo(d),done=I.items.filter(t=>t.done).length,own=OWN();
  const status=I.out?'방학 계획 밖의 날이에요':I.frozen?'체크도 일지도 없어서 얼어붙은 날이에요':I.isT?(done?`오늘 ${done}개 했어요. 바다가 따뜻해요`:'오늘이에요. 하나만 체크해도 얼음을 막을 수 있어요'):d>t0()?'아직 오지 않은 날이에요':`${I.items.length}개 중 ${done}개 했어요`;
- dlg=document.createElement('div');dlg.className='dback';
- dlg.innerHTML=`<div class="dcard${I.frozen?' ice':''}" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="dclose" aria-label="닫기">×</button>
+ const cats=state.quests.map(q=>q.name),opt=sel=>`<option value="">분류 없음</option>${cats.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('')}`;
+ const li=t=>own?`<li class="${t.done?'done':''}" data-ln="${t.ln}"><button class="box" data-a="tog" aria-label="${esc(t.t)} ${t.done?'완료 취소':'완료'}"></button><button class="tx ed" data-a="edit" title="눌러서 고치기">${t.cat?`<em style="--c:${catColor(t.cat)}">${esc(t.cat)}</em>`:''}${esc(t.t)}</button><button class="del" data-a="del" aria-label="${esc(t.t)} 삭제">×</button></li>`
+  :`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${t.cat?`<em style="--c:${catColor(t.cat)}">${esc(t.cat)}</em>`:''}${esc(t.t)}</span></li>`;
+ return `<button class="dclose" aria-label="닫기">×</button>
   <p class="dym">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}</p><h3 id="dTitle">${d.getMonth()+1}월 ${d.getDate()}일 <span>${DAY[d.getDay()]}요일</span></h3>
   <p class="dstat">${status}</p>
-  ${I.items.length?`<div class="dbar" aria-hidden="true"><i style="width:${Math.round(done/I.items.length*100)}%"></i></div><ul>${I.items.map(t=>`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${t.cat?`<em style="--c:${catColor(t.cat)}">${esc(t.cat)}</em>`:''}${esc(t.t)}</span></li>`).join('')}</ul>`:'<p class="none">이 날은 적어 둔 할 일이 없어요.</p>'}
-  <p class="dhow">TODO.md의 <code>### ${pad(d)}</code> 아래에 적고, 끝나면 <code>[x]</code>로 바꿔요.</p></div>`;
- document.body.appendChild(dlg);dlg.querySelector('.dclose').focus();
- dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.dclose'))closeDay()});
+  ${I.items.length?`<div class="dbar" aria-hidden="true"><i style="width:${Math.round(done/I.items.length*100)}%"></i></div><ul>${I.items.map(li).join('')}</ul>`:'<p class="none">이 날은 적어 둔 할 일이 없어요.</p>'}
+  ${own?`<form class="addf"><select name="c" aria-label="분류">${opt('')}</select><input name="t" placeholder="할 일 추가하고 Enter" aria-label="새 할 일" autocomplete="off"><button class="add">추가</button></form><p class="dhow">글자를 누르면 고칠 수 있어요. 바꾸면 바로 GitHub에 저장돼요.</p>`
+   :`<p class="dhow">TODO.md의 <code>### ${pad(d)}</code> 아래에 적고, 끝나면 <code>[x]</code>로 바꿔요.</p>`}`;
 }
+function openDay(ts,btn){
+ closeDay();dlgFrom=btn;dlgTs=ts;const d=new Date(ts),I=dayInfo(d);
+ dlg=document.createElement('div');dlg.className='dback';
+ dlg.innerHTML=`<div class="dcard${I.frozen?' ice':''}" role="dialog" aria-modal="true" aria-labelledby="dTitle">${dayCard(d)}</div>`;
+ document.body.appendChild(dlg);(OWN()&&dlg.querySelector('.addf input')||dlg.querySelector('.dclose')).focus();
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.dclose')){closeDay();return}dayAction(e)});
+ dlg.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.classList.contains('addf')){const t=f.t.value.trim();if(t)addTask(new Date(dlgTs),f.c.value,t,'.addf input')}
+  else if(f.classList.contains('edt')){const t=f.t.value.trim(),ln=+f.dataset.ln;if(t)editTask(ln,f.c.value,t);else delTask(ln)}});
+}
+function refreshDay(focusSel){if(!dlg||dlgTs==null)return;const card=dlg.querySelector('.dcard'),d=new Date(dlgTs);card.classList.toggle('ice',dayInfo(d).frozen);card.innerHTML=dayCard(d);const f=focusSel&&card.querySelector(focusSel);if(f)f.focus()}
+function dayAction(e){const b=e.target.closest('[data-a]');if(!b||!OWN())return;const li=b.closest('li'),ln=+li.dataset.ln,it=dayInfo(new Date(dlgTs)).items.find(x=>x.ln===ln);if(!it)return;
+ if(b.dataset.a==='tog')toggleTask(ln);
+ else if(b.dataset.a==='del')delTask(ln);
+ else if(b.dataset.a==='edit'){const cats=state.quests.map(q=>q.name);li.innerHTML=`<form class="edt" data-ln="${ln}"><select name="c" aria-label="분류"><option value="">분류 없음</option>${cats.map(c=>`<option${c===it.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><input name="t" value="${esc(it.t)}" aria-label="할 일 고치기" autocomplete="off"><button>저장</button><button type="button" data-a="cancel" class="sub">취소</button></form>`;
+  const inp=li.querySelector('input');inp.focus();inp.select();li.querySelector('[data-a=cancel]').onclick=()=>refreshDay();inp.addEventListener('keydown',k=>{if(k.key==='Escape'){k.stopPropagation();refreshDay()}})}}
+/* ---------- TODO.md 고치기 ---------- */
+let src='';
+const lines=()=>src.split(/\r?\n/);
+const taskLine=(done,cat,t)=>`- [${done?'x':' '}] ${cat?cat+': ':''}${t.replace(/\r?\n/g,' ')}`;
+function commit(L,msg,focusSel){const prev=src;src=L.join('\n');state=parse(src);render();refreshDay(focusSel);
+ return GG.store.save('TODO.md',src,msg).catch(e=>{src=e.fresh!=null?e.fresh:prev;state=parse(src);render();refreshDay()})}
+function toggleTask(ln){const L=lines();L[ln]=L[ln].replace(/\[([ xX])\]/,(m,c)=>c===' '?'[x]':'[ ]');commit(L,(/\[x\]/.test(L[ln])?'완료: ':'완료 취소: ')+L[ln].replace(/^\s*[-*]\s+\[[ xX]\]\s+/,''))}
+function editTask(ln,cat,t){const L=lines(),done=/\[[xX]\]/.test(L[ln]);L[ln]=taskLine(done,cat,t);commit(L,'할 일 수정: '+t)}
+function delTask(ln){const L=lines(),old=L[ln];L.splice(ln,1);commit(L,'할 일 삭제: '+old.replace(/^\s*[-*]\s+\[[ xX]\]\s+/,''))}
+function addTask(d,cat,t,focusSel){const L=lines(),k=pad(d),at=state.dayAt[k],row=taskLine(false,cat,t);
+ if(at){let i=at.ln+1;while(i<L.length&&/^\s*[-*]\s+\[/.test(L[i]))i++;L.splice(i,0,row)}
+ else{const head=`### ${d.getMonth()+1}/${d.getDate()} (${DAY[d.getDay()]})`;let next=null;
+  Object.values(state.dayAt).forEach(a=>{if(a.d>d&&(next==null||a.ln<next))next=a.ln});
+  if(next!=null){let i=next,j=i-1;while(j>0&&!L[j].trim())j--;if(/^##\s/.test(L[j])&&!/^###/.test(L[j]))i=j;L.splice(i,0,head,row,'')}
+  else if(state.cal!=null){let e=state.calEnd;while(e>state.cal+1&&!L[e-1].trim())e--;L.splice(e,0,'',head,row)}
+  else{while(L.length&&!L[L.length-1].trim())L.pop();L.push('','# 캘린더','',head,row)}}
+ commit(L,`할 일 추가 (${d.getMonth()+1}/${d.getDate()}): ${t}`,focusSel)}
+function goalToggle(e){const b=e.target.closest('[data-gln]');if(!b||!OWN())return;toggleTask(+b.dataset.gln)}
 function closeDay(){if(!dlg)return;cancelAnimationFrame(eggRaf);dlg.remove();dlg=null;if(dlgFrom&&dlgFrom.focus)dlgFrom.focus()}
 document.addEventListener('keydown',e=>{if(dlg&&e.key==='Escape')closeDay()});
 /* ---------- 이스터에그: 빙하기에 바다를 누르면 눈사람 ---------- */
@@ -430,7 +482,7 @@ function renderGoals(){
   return `<h3 class="grp">${esc(g.name)} <span>${d}/${all.length}</span></h3><div class="grid">${g.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
   return `<article class="card px"><header><canvas class="ico" data-i="${q.icon}" style="--c:${q.c}"></canvas><div><h4>${esc(q.name)}</h4><small>${ICONS[q.icon]} · ${d}/${n}</small></div></header>
   <div class="cells" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
-  <ul>${q.tasks.map(t=>`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${esc(t.t)}</span></li>`).join('')}</ul></article>`}).join('')}</div>`}).join('');
+  <ul>${q.tasks.map(t=>`<li class="${t.done?'done':''}">${OWN()?`<button class="box" data-gln="${t.ln}" aria-label="${esc(t.t)} ${t.done?'완료 취소':'완료'}"></button>`:'<i class="box"></i>'}<span class="tx">${esc(t.t)}</span></li>`).join('')}</ul></article>`}).join('')}</div>`}).join('');
  paintIcons($('#goals'));
 }
 function stats(){
@@ -456,8 +508,12 @@ document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',
 
 shown='tri';document.body.dataset.era=shown;size();requestAnimationFrame(loop);
 fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(md=>{const y=new Set();for(const m of md.matchAll(/^##\s+(\d{4})-(\d{2})-(\d{2})/gm))y.add(pad(new Date(+m[1],+m[2]-1,+m[3])));jdays=y;if(state&&state.days)render()}).catch(()=>{});
-fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(md=>{
- state=parse(md);const M=months(),t=t0();week=Math.max(0,M.findIndex(m=>t.getFullYear()===m.getFullYear()&&t.getMonth()===m.getMonth()));render();
+$('#goals').addEventListener('click',goalToggle);
+const plainTodo=()=>fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
+function loadTodo(){return (OWN()?GG.store.load('TODO.md').catch(plainTodo):plainTodo())}
+if(window.GG&&GG.store&&!framedQ){const nav=document.querySelector('nav.nav');if(nav)nav.insertBefore(GG.store.button(),nav.querySelector('.ggp-me'));GG.store.onChange(()=>loadTodo().then(md=>{src=md;state=parse(md);render();refreshDay()}))}
+loadTodo().then(md=>{
+ src=md;state=parse(md);const M=months(),t=t0();week=Math.max(0,M.findIndex(m=>t.getFullYear()===m.getFullYear()&&t.getMonth()===m.getMonth()));render();
 }).catch(()=>{$('#goals').innerHTML='<p class="none">TODO.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 
 }

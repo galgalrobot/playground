@@ -3,20 +3,18 @@
 const fs = require('fs'), zlib = require('zlib'), path = require('path');
 const root = path.join(__dirname, '..');
 const svg = fs.readFileSync(path.join(root, 'favicon.svg'), 'utf8');
-const bg = svg.match(/<rect width="16" height="16" rx="\d+" fill="(#[0-9a-f]{6})"/)[1];
-const grid = Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => {
-  const corner = (x === 0 || x === 15) && (y === 0 || y === 15);
-  return corner ? null : bg;
-}));
+// 탭 아이콘은 바탕을 투명하게, 홈 화면 아이콘(apple-touch-icon)만 바다색 바탕을 깔아요 (iOS가 투명을 검게 칠해서)
+const bg = '#0f3550';
+const grid = Array.from({ length: 16 }, () => Array(16).fill(null));
 for (const [, x, y, c] of svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="1" height="1" fill="(#[0-9a-f]{6})"/g)) grid[+y][+x] = c;
 
 const crcT = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
 const crc = b => { let c = -1; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
 const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
-function png(size) {
+function png(size, solid) {
   const s = size / 16, raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const c = grid[Math.floor(y / s)][Math.floor(x / s)], j = y * (size * 4 + 1) + 1 + x * 4;
+    const c = grid[Math.floor(y / s)][Math.floor(x / s)] || (solid ? bg : null), j = y * (size * 4 + 1) + 1 + x * 4;
     if (c) { const n = parseInt(c.slice(1), 16); raw[j] = n >> 16; raw[j + 1] = (n >> 8) & 255; raw[j + 2] = n & 255; raw[j + 3] = 255; }
   }
   const ih = Buffer.alloc(13); ih.writeUInt32BE(size, 0); ih.writeUInt32BE(size, 4); ih[8] = 8; ih[9] = 6;
@@ -28,5 +26,5 @@ let off = 6 + 16 * sizes.length;
 const dir = Buffer.concat(sizes.map((s, i) => { const e = Buffer.alloc(16); e[0] = s; e[1] = s; e.writeUInt16LE(1, 4); e.writeUInt16LE(32, 6); e.writeUInt32LE(pngs[i].length, 8); e.writeUInt32LE(off, 12); off += pngs[i].length; return e; }));
 fs.writeFileSync(path.join(root, 'favicon.ico'), Buffer.concat([head, dir, ...pngs]));
 fs.writeFileSync(path.join(root, 'favicon-32.png'), png(32));
-fs.writeFileSync(path.join(root, 'apple-touch-icon.png'), png(192));
+fs.writeFileSync(path.join(root, 'apple-touch-icon.png'), png(192, true));
 console.log('favicon.ico favicon-32.png apple-touch-icon.png');

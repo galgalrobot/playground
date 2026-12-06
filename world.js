@@ -82,6 +82,11 @@ function palm(b,x,base,h,E){for(let i=0;i<h;i++){px(b,x+Math.round(Math.sin(i*.1
 /* 플레이어: 초록 바다거북. 위에서는 해변을 걷고, 스크롤하면 바다로 따라 내려와요 */
 const TP={shell:'#3fae4a',shell2:'#2a8a3a',rim:'#1f6a2c',scute:'#8ad860',belly:'#e8e0a0',skin:'#6ad27a',skin2:'#3a9a4a',eye:'#0b1620'};
 let me=null;
+/* 공룡은 거북이와 헷갈리지 않게 초록을 빼요: 티라노는 주황, 초기 공룡은 보라, 용각류는 모래색 */
+SP.rex.pal=['#c8643a','#ec9a5c','#8a3a22','#f4dcae','#8a3a22','#fffbe8'];
+SP.dino.pal=['#7a62b8','#a894e0','#4a3a82','#e6ddf4','#5a4894'];
+SP.mosa.pal=['#56607e','#8a96b8','#323a56','#e2dcec','#424c6a'];
+SP.sauro.pal=['#a87a4a','#d6a66a','#6a4a2c','#eedcb4','#80603c'];
 function turtle(b,x,y,t,f,swim){x=Math.round(x);y=Math.round(y);const X=dx=>x+(f?-dx:dx);
  const flip=(x0,y0,len,ph,big)=>{const a=swim?Math.sin(t*.45+ph):Math.sin(t*.6+ph)*.35;for(let i=0;i<len;i++){const px0=x0+(f?i*.9:-i*.9)*(big?1:.7),py=y0+i*(swim?(.25+a*.6):(.8+a));px(b,px0,py,i===len-1?TP.skin2:TP.skin);px(b,px0,py+1,TP.skin2)}};
  flip(X(-6),y+2,swim?5:3,1.6,0);
@@ -158,7 +163,7 @@ function drawW(){
  for(const m of mobs){
   if(m.land){const roar=m.k==='rex'&&(t%100)>78;if(!roar){m.x+=m.v;if(m.x<m.min||m.x>m.max){m.v=-m.v;m.x=Math.max(m.min,Math.min(m.max,m.x))}}
    if(!on(m.y,30))continue;const f=m.v<0,step=Math.floor(t/3+m.ph)%2;sprite(frame,m.k,Math.round(m.x),m.y-c-(step&&!roar?1:0),f);
-   if(roar){const w=sw('rex'),X=k=>Math.round(m.x)+(f?w-1-k:k),Y=m.y-c;for(let k=24;k<=29;k++){px(frame,X(k),Y+3,'#7a1a2a');px(frame,X(k),Y+4,'#5a1020');px(frame,X(k),Y+5,k%2?'#fffbe8':'#5e8a4a');px(frame,X(k),Y+6,'#3e6034')}
+   if(roar){const w=sw('rex'),X=k=>Math.round(m.x)+(f?w-1-k:k),Y=m.y-c;for(let k=24;k<=29;k++){px(frame,X(k),Y+3,'#7a1a2a');px(frame,X(k),Y+4,'#5a1020');px(frame,X(k),Y+5,k%2?'#fffbe8':'#c8643a');px(frame,X(k),Y+6,'#8a3a22')}
     for(let q=0;q<3;q++){const d=(f?-1:1)*(3+q*3+(t%4)),rx=X(29)+d,ry=Y+4;px(frame,rx,ry-1-q,'#fff6d8');px(frame,rx+(f?1:-1),ry,'#fff6d8');px(frame,rx,ry+1+q,'#fff6d8')}}
    continue}
   if(m.k!=='bub'){m.x+=m.v;const span=48;if(m.v>0&&m.x>W+span)m.x=-span;if(m.v<0&&m.x<-span)m.x=W+span}
@@ -174,9 +179,11 @@ function drawW(){
   const sp=c/(VH*.35);let tx,ty;
   if(sp<.5){tx=LX*.55+(LX-4-LX*.55)*(sp/.5);ty=top-3}
   else if(sp<1){const k=(sp-.5)/.5;tx=LX+(shore+8-LX)*k;ty=top-3+(HZ+3-top)*k}
-  else{ty=Math.min(Math.max(HZ+4,c+VH*.6),G.FL-8);tx=Math.max(cliff(ty)+14,margin)}
-  const dx=tx-me.x;me.x+=dx*.06;me.y+=(ty-me.y)*.12;if(Math.abs(dx)>.6)me.f=dx<0;
-  const swim=me.y>HZ+1,yy=me.y-c+(swim?Math.round(Math.sin(t*.12)*1.5):0);
+  else{if(!me.g||(t>me.gt&&!me.hold)){me.g={x:Math.random(),y:Math.random()};me.gt=t+80+Math.floor(Math.random()*120)}
+   ty=Math.min(Math.max(HZ+6,c+VH*(.22+me.g.y*.6)),G.FL-8);const lo=cliff(ty)+14,hi=W-14;tx=lo+(hi-lo)*me.g.x}
+  const sea=sp>=1&&me.y>HZ+1,k1=sea?.012:.06,k2=sea?.015:.12,dx=tx-me.x;if(!me.hold){me.x+=dx*k1;me.y+=(ty-me.y)*k2}if(Math.abs(dx)>(sea?3:.6))me.f=dx<0;
+  const swim=me.y>HZ+1,yy=me.y-c+(swim?Math.round(Math.sin(t*.12)*2+Math.sin(t*.047)*1.5):0);
+  const sc=innerWidth/W;me.sx=me.x*sc;me.sy=(yy-1)*sc;me.sr=sc;me.vis=yy>-12&&yy<VH+12;
   if(yy>-12&&yy<VH+12){turtle(frame,me.x,yy,t,me.f,swim);
    const ay=yy-10+(Math.floor(t/5)%2);for(let i=-2;i<=2;i++)px(frame,Math.round(me.x)+i,ay,'#ffd27a');for(let i=-1;i<=1;i++)px(frame,Math.round(me.x)+i,ay+1,'#ffd27a');px(frame,Math.round(me.x),ay+2,'#ffd27a');
    if(swim&&t%10===0)mobs.push({k:'bub',x:me.x+(me.f?-12:12),y:me.y-3,v:.4,ph:0,life:45})}}
@@ -191,6 +198,7 @@ function loopW(ts){const tgt=camTarget();cam+=(tgt-cam)*.2;if(Math.abs(tgt-cam)<
  if(!still.matches&&ts-last>83){last=ts;tick++;lastCam=Math.round(cam);drawW()}else if(moved){lastCam=Math.round(cam);drawW()}
  requestAnimationFrame(loopW)}
 setInterval(()=>{const k=todKey();if(k!==todNow){todNow=k;if(W){buildW();drawW()}}},60000);
+window.GGWorld={me:()=>me};
 function startWorld(){document.body.insertBefore(cv,document.body.firstChild);sizeW();addEventListener('resize',sizeW);requestAnimationFrame(loopW)}
 
 /* ---------- 블로그 화면을 게임 창처럼 ---------- */
@@ -233,7 +241,7 @@ html.gg-world .cover-slider li::before,html.gg-world .cover-slider li::after{dis
 html.gg-world .cover-slider .title{word-break:keep-all;color:#fff!important;font-size:clamp(30px,5vw,52px)!important;text-shadow:4px 4px 0 var(--gw-line),-2px -2px 0 var(--gw-line),2px -2px 0 var(--gw-line),-2px 2px 0 var(--gw-line)}
 html.gg-world .cover-slider .btn{font:15px/1 Galmuri11,sans-serif!important;color:#2a1a08!important;background:var(--gw-sand)!important;border:0!important;border-radius:0!important;padding:12px 18px!important;box-shadow:0 0 0 3px var(--gw-line),0 6px 0 3px var(--gw-line)!important;transition:transform .1s}
 html.gg-world .cover-slider a:hover .btn{transform:translateY(-2px)}
-html.gg-world .cover-slider .text-box::after{content:'▼ 스크롤하면 바다로 잠수해요';display:block;margin-top:22px;font:13px/1 Galmuri11,sans-serif;color:#fff;text-shadow:2px 2px 0 var(--gw-line);animation:gwBlink 1.2s steps(2) infinite}
+html.gg-world .cover-slider .text-box::after{order:9;content:'▼ 스크롤하면 바다로 잠수해요';display:block;margin-top:22px;font:13px/1 Galmuri11,sans-serif;color:#fff;text-shadow:2px 2px 0 var(--gw-line);animation:gwBlink 1.2s steps(2) infinite}
 @keyframes gwBlink{50%{opacity:0}}
 
 /* 게임 창 */
@@ -258,24 +266,72 @@ html.gg-world #content > .inner.gw-paper{background:var(--gw-paper)!important;co
 @media (max-width:760px){html.gg-world #content > .inner.gw-paper{padding:26px 20px!important;margin:16px 8px 40px!important}}
 html.gg-world .hgroup .category,html.gg-world .hgroup .category a{display:inline-block;color:#06141e!important;background:var(--gw-acc);padding:2px 8px;font:12px/1.5 Galmuri11,sans-serif;border:0!important;text-decoration:none!important}
 html.gg-world .hgroup h1{color:#102038!important}
+/* 첫 화면 메뉴: 방향키나 마우스로 고르기 */
+html.gg-world .cover-slider .gw-menu{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(300px,80vw);margin:26px auto 0;padding:14px;background:rgba(6,16,36,.82);box-shadow:0 0 0 3px var(--gw-line),inset 0 0 0 2px rgba(92,200,216,.45)}
+html.gg-world .gw-menu a{display:flex;align-items:center;gap:10px;padding:12px 14px;font:16px/1 Galmuri11,sans-serif;color:var(--gw-ink)!important;text-decoration:none!important;outline:0}
+html.gg-world .gw-menu a::before{content:'▶';width:14px;color:transparent}
+html.gg-world .gw-menu a.on{color:#2a1a08!important;background:var(--gw-sand);box-shadow:0 0 0 3px var(--gw-line),0 5px 0 3px var(--gw-line)}
+html.gg-world .gw-menu a.on::before{color:#2a1a08;animation:gwBlink 1s steps(2) infinite}
+html.gg-world .gw-menu a:focus-visible{box-shadow:0 0 0 3px var(--gw-line),0 0 0 6px var(--gw-acc)}
+html.gg-world .gw-menu-hint{margin-top:12px;font:12px/1 Galmuri11,sans-serif;color:var(--gw-mute);text-shadow:1px 1px 0 var(--gw-line)}
+/* 거북이에 올리면 나오는 정보창 */
+.gw-me{position:fixed;z-index:50;width:240px;padding:14px 16px 12px;font:13px/1.55 Galmuri11,sans-serif;color:#eaf6ff;background:#0b2236;box-shadow:0 0 0 3px #0b1630,0 0 0 6px #6ad27a,6px 6px 0 6px rgba(0,0,0,.35);opacity:0;transform:translateY(6px);transition:opacity .12s,transform .12s;pointer-events:none}
+.gw-me.on{opacity:1;transform:none;pointer-events:auto}
+.gw-me b{display:block;font:400 17px/1.3 Galmuri14,Galmuri11,sans-serif;color:#ffd27a}
+.gw-me .lv{display:inline-block;margin:4px 0 6px;padding:1px 6px;font-size:11px;color:#06141e;background:#6ad27a}
+.gw-me p{margin:0 0 8px;color:#a9c6da}
+.gw-me nav{display:flex;gap:6px;flex-wrap:wrap}
+.gw-me nav a{font-size:12px;padding:5px 8px;color:#06141e!important;background:#5cc8d8;text-decoration:none!important}
+.gw-me nav a:hover{background:#ffd27a}
 html.gg-world .tt_box_namecard{background:#f1e8d2!important;box-shadow:inset 0 0 0 2px #d8c49a}
 `;
 const COVER_TITLES={'리스트':'최근 탐험 기록','갤러리':'발견한 화석 갤러리'};
 function hud(){const h=document.getElementById('header');if(!h||h.querySelector('.gw-hud'))return;
  const n=(document.querySelector('#header .link_tit .c_cnt')||{}).textContent||'';const T=TOD[todNow];
  const d=document.createElement('div');d.className='gw-hud';d.setAttribute('aria-hidden','true');
- d.innerHTML=`<b>${T.name}</b><b>기록 ${n.replace(/[()]/g,'')||0}</b><b>중생대</b>`;h.appendChild(d);
+ d.innerHTML=`<b>${T.name}</b><b>올린 글 ${n.replace(/[()]/g,'')||0}편</b><b>중생대</b>`;h.appendChild(d);
  const g=document.createElement('a');g.className='gw-gh';g.href='https://github.com/galgalrobot';g.target='_blank';g.rel='noopener';g.textContent='GitHub ↗';h.appendChild(g)}
 function tidy(){
  document.querySelectorAll('.cover-footer nav ul').forEach(u=>{if(u.querySelector('.gw-gh-li'))return;const li=document.createElement('li');li.className='gw-gh-li';li.innerHTML='<a href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub</a>';u.appendChild(li)});
  document.querySelectorAll('.cover-list h2,.cover-gallery h2').forEach(h=>{const m=h.textContent.trim().match(/^(리스트|갤러리) 예시/);if(m)h.textContent=COVER_TITLES[m[1]]});
  document.querySelectorAll('#content > .inner').forEach(i=>{if(i.querySelector('.hgroup,#article-view,.post-item,article,li')||i.textContent.trim().length>40)i.classList.add('gw-paper')});
- document.querySelectorAll('.cover-slider .btn.view').forEach(b=>{if(b.textContent.trim()==='더보기')b.textContent='▶ 퀘스트 로그 열기'});
 }
+/* 첫 화면 메뉴: ▲▼ 방향키나 마우스로 고르고 Enter/클릭으로 열기 */
+const MENU=[['퀘스트 로그 열기',WBASE],['일지 로그 열기',WBASE+'journal.html']];
+function menu(){const box=document.querySelector('.cover-slider a.text-box,.cover-slider .text-box');if(!box||box.dataset.gwMenu)return;
+ const div=document.createElement('div');div.className=box.className;div.dataset.gwMenu='1';
+ const t=box.querySelector('.title');if(t)div.appendChild(t.cloneNode(true));
+ const m=document.createElement('div');m.className='gw-menu';m.setAttribute('role','menu');m.setAttribute('aria-label','어디로 갈까요');
+ MENU.forEach(([label,href],i)=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.setAttribute('role','menuitem');a.tabIndex=i?-1:0;if(!i)a.className='on';m.appendChild(a)});
+ const hint=document.createElement('p');hint.className='gw-menu-hint';hint.textContent='▲▼ 고르기 · Enter 열기';
+ div.append(m,hint);box.replaceWith(div);
+ const items=[...m.querySelectorAll('a')];let cur=0;
+ const pick=(i,focus)=>{cur=(i+items.length)%items.length;items.forEach((a,j)=>{a.classList.toggle('on',j===cur);a.tabIndex=j===cur?0:-1});if(focus)items[cur].focus({preventScroll:true})};
+ items.forEach((a,i)=>{a.addEventListener('mouseenter',()=>pick(i));a.addEventListener('focus',()=>pick(i))});
+ const inView=()=>{const r=div.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const ae=document.activeElement,mine=m.contains(ae);
+  if(!mine&&!(ae===document.body||ae===document.documentElement||!ae))return;if(!mine&&!inView())return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pick(cur+(e.key==='ArrowDown'?1:-1),true)}
+  else if(e.key==='Enter'&&!mine){e.preventDefault();items[cur].click()}});
+}
+/* 거북이에 마우스를 올리면 주인장 정보 */
+let tip=null,tipHide=0;
+function meTip(){tip=document.createElement('div');tip.className='gw-me';tip.setAttribute('role','tooltip');
+ tip.innerHTML='<b>galgalrobot</b><span class="lv">초록 바다거북 · 주인장</span><p>중생대 바다에서 클라우드, 네트워크, 코딩테스트, 스프링부트, 프론트엔드를 공부하고 있어요.</p><nav><a href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub ↗</a><a href="'+WBASE+'">퀘스트 로그</a><a href="'+WBASE+'journal.html">일지</a></nav>';
+ document.body.appendChild(tip);
+ tip.addEventListener('mouseenter',()=>{clearTimeout(tipHide);if(me)me.hold=1});tip.addEventListener('mouseleave',()=>hideTip());
+ const BLOCK='a,button,input,textarea,select,label,#header,.gw-paper,.cover-list .inner,.cover-gallery .inner,.gw-menu,.gw-me,.title';
+ addEventListener('mousemove',e=>{if(!me||!me.vis||!me.sr)return;const s=me.sr,hit=Math.abs(e.clientX-me.sx)<17*s&&Math.abs(e.clientY-me.sy)<10*s;
+  const el=document.elementFromPoint(e.clientX,e.clientY),blocked=el&&el.closest(BLOCK);
+  if(hit&&!blocked)showTip();else if(tip.classList.contains('on')&&!tip.contains(el))hideTip(250)},{passive:true});
+}
+function showTip(){clearTimeout(tipHide);me.hold=1;const s=me.sr,w=240,x=Math.min(innerWidth-w-12,Math.max(12,me.sx-w/2)),above=me.sy-14*s-150>8;
+ tip.style.left=x+'px';tip.style.top=(above?me.sy-14*s-150:me.sy+12*s)+'px';tip.classList.add('on');document.documentElement.classList.add('gw-me-hover')}
+function hideTip(ms){clearTimeout(tipHide);tipHide=setTimeout(()=>{tip.classList.remove('on');if(me)me.hold=0;document.documentElement.classList.remove('gw-me-hover')},ms||120)}
 function boot(){
  const st=document.createElement('style');st.id='gg-world-css';st.textContent=CSS;document.head.appendChild(st);
  if(!document.querySelector('link[href*="galmuri"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css';document.head.appendChild(l)}
- document.documentElement.classList.add('gg-world');tidy();hud();startWorld();
+ document.documentElement.classList.add('gg-world');tidy();menu();hud();startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
