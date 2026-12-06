@@ -220,7 +220,7 @@ function embedSetup(){
 }
 window.ggProfile={open:open,close:close};
 function cursor(){if(window.__ggCursor||document.querySelector('script[data-gg-cursor]'))return;var t=document.createElement('script');t.src=HERE+'cursor.js';t.async=true;t.setAttribute('data-gg-cursor','');document.head.appendChild(t)}
-function world(){if(framed||window.__ggWorld||!/(^|\.)tistory\.com$/.test(location.hostname)||/^\/(manage|admin|toolbar)/.test(location.pathname))return;var f=null;try{f=localStorage.getItem('gg-world')}catch(e){}if(f!=='1')return;var t=document.createElement('script');t.src=HERE+'world.js';t.async=true;document.head.appendChild(t)}
+function world(){if(framed||window.__ggWorld||!/(^|\.)tistory\.com$/.test(location.hostname)||/^\/(manage|admin|toolbar)/.test(location.pathname))return;var f=null;try{f=localStorage.getItem('gg-world')}catch(e){}if(f==='0')return;var t=document.createElement('script');t.src=HERE+'world.js';t.async=true;document.head.appendChild(t)}
 function boot(){init();embedSetup();cursor();world()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
