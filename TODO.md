@@ -20,7 +20,7 @@
 - [ ] ㅇㅇ
 
 ### 네트워크 · 암모나이트
-- [x] OSI 7계층과 TCP/IP 4계층 비교
+- [ ] OSI 7계층과 TCP/IP 4계층 비교
 - [ ] TCP 3-way · 4-way handshake 정리
 - [ ] HTTP/1.1 · 2 · 3 차이
 - [ ] DNS 질의 과정과 CDN
