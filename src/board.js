@@ -14,10 +14,10 @@ function parse(md){
   if((m=line.match(/^개강\s*[:：]\s*(.+)/))){out.end=ymd(m[1])||out.end;return}
   if((m=line.match(/^시작\s*[:：]\s*(.+)/))){out.start=ymd(m[1])||out.start;return}
   if(sec==='goals'){
-   if((m=line.match(/^##\s+(.+)/))&&!line.startsWith('###')){grp={name:m[1].trim(),quests:[]};out.groups.push(grp);q=null}
+   if((m=line.match(/^##\s+(.+)/))&&!line.startsWith('###')){grp={name:m[1].trim(),quests:[],ln};out.groups.push(grp);q=null}
    else if((m=line.match(/^###\s+(.+)/))){const p=m[1].split(/\s*[·|]\s*/),an=(p[1]||'').trim();
     if(!grp){grp={name:'목표',quests:[]};out.groups.push(grp)}
-    q={name:p[0].trim(),icon:BYNAME[an]||(ICONS[an]&&an)||'ammo',tasks:[],c:CAT[out.quests.length%CAT.length]};grp.quests.push(q);out.quests.push(q)}
+    q={name:p[0].trim(),icon:BYNAME[an]||(ICONS[an]&&an)||'ammo',tasks:[],c:CAT[out.quests.length%CAT.length],ln};grp.quests.push(q);out.quests.push(q)}
    else if(q&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/)))q.tasks.push({t:m[2].trim(),done:m[1]!==' ',ln});
   }else{
    if((m=line.match(/^###\s+(\d{1,2})\/(\d{1,2})/))){let y=out.start.getFullYear();if(+m[1]-1<out.start.getMonth())y++;const dd=new Date(y,+m[1]-1,+m[2]);day=pad(dd);out.days[day]=out.days[day]||[];out.dayAt[day]={ln,d:dd}}
@@ -144,14 +144,47 @@ function eggState(){const on=iceNow();cv.classList.toggle('egg-on',on);if(on){cv
 cv.addEventListener('click',()=>{if(iceNow())openEgg(cv)});
 cv.addEventListener('keydown',e=>{if(iceNow()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEgg(cv)}});
 $('#cal').addEventListener('click',e=>{const b=e.target.closest('.mday[data-d]');if(b)openDay(+b.dataset.d,b)});
-function renderGoals(){
+function renderGoals(){const own=OWN();
  $('#goals').innerHTML=state.groups.map(g=>{const all=g.quests.flatMap(q=>q.tasks),d=all.filter(t=>t.done).length;
-  return `<h3 class="grp">${esc(g.name)} <span>${d}/${all.length}</span></h3><div class="grid">${g.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
-  return `<article class="card px"><header><canvas class="ico" data-i="${q.icon}" style="--c:${q.c}"></canvas><div><h4>${esc(q.name)}</h4><small>${ICONS[q.icon]} · ${d}/${n}</small></div></header>
+  return `<h3 class="grp">${own&&g.ln!=null?`<button class="ged" data-a="gren" data-grp="${g.ln}" title="눌러서 이름 고치기">${esc(g.name)}</button>`:esc(g.name)} <span>${d}/${all.length}</span>${own&&g.ln!=null?`<button class="gx" data-a="gdel" data-grp="${g.ln}" aria-label="${esc(g.name)} 분류 삭제">×</button>`:''}</h3><div class="grid">${g.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
+  return `<article class="card px" data-q="${q.ln}"><header><canvas class="ico" data-i="${q.icon}" style="--c:${q.c}"></canvas><div class="qh">${own?`<button class="ged" data-a="qedit" data-qln="${q.ln}" title="눌러서 이름과 동물 고치기"><h4>${esc(q.name)}</h4></button>`:`<h4>${esc(q.name)}</h4>`}<small>${ICONS[q.icon]} · ${d}/${n}</small></div>${own?`<button class="gx" data-a="qdel" data-qln="${q.ln}" aria-label="${esc(q.name)} 목표 삭제">×</button>`:''}</header>
   <div class="cells" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
-  <ul>${q.tasks.map(t=>`<li class="${t.done?'done':''}">${OWN()?`<button class="box" data-gln="${t.ln}" aria-label="${esc(t.t)} ${t.done?'완료 취소':'완료'}"></button>`:'<i class="box"></i>'}<span class="tx">${esc(t.t)}</span></li>`).join('')}</ul></article>`}).join('')}</div>`}).join('');
+  <ul>${q.tasks.map(t=>own?`<li class="${t.done?'done':''}" data-ln="${t.ln}"><button class="box" data-gln="${t.ln}" aria-label="${esc(t.t)} ${t.done?'완료 취소':'완료'}"></button><button class="tx ged" data-a="tedit" data-ln="${t.ln}" title="눌러서 고치기">${esc(t.t)}</button><button class="del" data-a="tdel" data-ln="${t.ln}" aria-label="${esc(t.t)} 삭제">×</button></li>`
+   :`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${esc(t.t)}</span></li>`).join('')}</ul>
+  ${own?`<form class="tadd" data-qln="${q.ln}"><input name="t" placeholder="+ 할 일 추가하고 Enter" aria-label="${esc(q.name)}에 할 일 추가" autocomplete="off"></form>`:''}</article>`}).join('')}${own&&g.ln!=null?`<button class="qadd" data-a="qadd" data-grp="${g.ln}">+ 목표 추가</button>`:''}</div>`}).join('')
+  +(own?'<button class="qadd gadd" data-a="gadd">+ 분류 추가</button>':'');
  paintIcons($('#goals'));
 }
+/* ---------- 목표 고치기 ---------- */
+const H12=/^#{1,2}\s/,H123=/^#{1,3}\s/;
+function endOf(L,start,re){let i=start+1;while(i<L.length&&!re.test(L[i]))i++;while(i>start+1&&!L[i-1].trim())i--;return i}
+const ANIMALS=['익룡','암모나이트','모사사우루스','수장룡','어룡','앵무조개','용각류','초기 공룡','티라노사우루스'];
+function goalsEnd(L){return state.cal!=null?state.cal:L.length}
+function askDel(title,note,yes){const d=GG.store.dialog(`<h3>${esc(title)}</h3><p class="ggs-note">${note}</p><div class="ggs-row"><button class="ggs-btn sub" data-a="no">그대로 두기</button><button class="ggs-btn" data-a="yes">지우기</button></div>`);d.el.querySelector('[data-a=no]').onclick=d.close;d.el.querySelector('[data-a=yes]').onclick=()=>{d.close();yes()}}
+function afterRender(sel){const el=sel&&document.querySelector(sel);if(el)el.click()}
+function goalAction(e){if(!OWN())return;const b=e.target.closest('[data-a]');if(!b||!$('#goals').contains(b))return;const a=b.dataset.a,L=lines();
+ if(a==='tedit'){const ln=+b.dataset.ln,t=L[ln].replace(/^\s*[-*]\s+\[[ xX]\]\s+/,'');const f=document.createElement('form');f.className='inl';f.innerHTML=`<input name="t" value="${esc(t)}" aria-label="할 일 고치기" autocomplete="off"><button>저장</button>`;
+  b.replaceWith(f);const i=f.t;i.focus();i.select();i.addEventListener('keydown',k=>{if(k.key==='Escape'){k.preventDefault();renderGoals()}});
+  f.onsubmit=ev=>{ev.preventDefault();const v=i.value.trim();if(!v){delTask(ln);return}if(v===t){renderGoals();return}const L2=lines();L2[ln]=L2[ln].replace(/^(\s*[-*]\s+\[[ xX]\]\s+).*/,'$1'+v.replace(/\r?\n/g,' '));commit(L2,'목표 할 일 수정: '+v)}}
+ else if(a==='tdel')delTask(+b.dataset.ln);
+ else if(a==='qedit'){const ln=+b.dataset.qln,q=state.quests.find(x=>x.ln===ln);if(!q)return;const f=document.createElement('form');f.className='inl qf';
+  f.innerHTML=`<input name="n" value="${esc(q.name)}" aria-label="목표 이름" autocomplete="off"><select name="an" aria-label="목표 동물">${ANIMALS.map(x=>`<option${x===ICONS[q.icon]?' selected':''}>${x}</option>`).join('')}</select><button>저장</button>`;
+  b.replaceWith(f);f.n.focus();f.n.select();f.addEventListener('keydown',k=>{if(k.key==='Escape'){k.preventDefault();renderGoals()}});
+  f.onsubmit=ev=>{ev.preventDefault();const v=f.n.value.trim().replace(/[·|:：]/g,' ');if(!v)return;const L2=lines();L2[ln]=`### ${v} · ${f.an.value}`;
+   if(v!==q.name&&state.cal!=null)for(let i=state.cal;i<L2.length;i++){const m=L2[i].match(/^(\s*[-*]\s+\[[ xX]\]\s+)([^:：]{1,20})([:：]\s*.*)$/);if(m&&m[2].trim()===q.name)L2[i]=m[1]+v+m[3]}
+   commit(L2,'목표 수정: '+v)}}
+ else if(a==='qdel'){const ln=+b.dataset.qln,q=state.quests.find(x=>x.ln===ln);if(!q)return;
+  askDel(`'${q.name}' 목표를 지울까요?`,`할 일 ${q.tasks.length}개도 같이 지워져요. 캘린더에 적은 할 일은 그대로예요. GitHub 기록에는 남아요.`,()=>{const L2=lines(),e2=endOf(L2,ln,H123);let k=e2;while(k<L2.length&&!L2[k].trim())k++;L2.splice(ln,k-ln);commit(L2,'목표 삭제: '+q.name)})}
+ else if(a==='qadd'){const g=+b.dataset.grp,e2=endOf(L,g,H12),name='새 목표',at=e2;L.splice(at,0,'',`### ${name} · 앵무조개`);commit(L,'목표 추가');afterRender(`[data-a=qedit][data-qln="${at+1}"]`)}
+ else if(a==='gren'){const ln=+b.dataset.grp,old=L[ln].replace(/^##\s+/,'');const f=document.createElement('form');f.className='inl';f.innerHTML=`<input name="n" value="${esc(old)}" aria-label="분류 이름" autocomplete="off"><button>저장</button>`;
+  b.replaceWith(f);f.n.focus();f.n.select();f.addEventListener('keydown',k=>{if(k.key==='Escape'){k.preventDefault();renderGoals()}});
+  f.onsubmit=ev=>{ev.preventDefault();const v=f.n.value.trim();if(!v||v===old){renderGoals();return}const L2=lines();L2[ln]='## '+v;commit(L2,'분류 이름 수정: '+v)}}
+ else if(a==='gdel'){const ln=+b.dataset.grp,g=state.groups.find(x=>x.ln===ln);if(!g)return;
+  askDel(`'${g.name}' 분류를 지울까요?`,`안에 있는 목표 ${g.quests.length}개와 할 일도 같이 지워져요. GitHub 기록에는 남아요.`,()=>{const L2=lines(),e2=endOf(L2,ln,H12);let k=e2;while(k<L2.length&&!L2[k].trim())k++;L2.splice(ln,k-ln);commit(L2,'분류 삭제: '+g.name)})}
+ else if(a==='gadd'){let at=goalsEnd(L);while(at>0&&!L[at-1].trim())at--;L.splice(at,0,'','## 새 분류','');commit(L,'분류 추가');afterRender(`[data-a=gren][data-grp="${at+1}"]`)}
+}
+function goalAdd(e){const f=e.target.closest('form.tadd');if(!f||!OWN())return;e.preventDefault();const t=f.t.value.trim();if(!t)return;const ln=+f.dataset.qln,L=lines();
+ let at=endOf(L,ln,H123);L.splice(at,0,taskLine(false,'',t));commit(L,'목표 할 일 추가: '+t);const inp=document.querySelector(`form.tadd[data-qln="${ln}"] input`);if(inp)inp.focus()}
 function stats(){
  const{d,n,p}=totals(),pct=Math.round(p*100);$('#sDone').textContent=d+'/'+n;$('#sPct').textContent=pct+'%';
  const t=t0(),ds=Math.round((state.start-t)/864e5),de=Math.round((state.end-t)/864e5);
@@ -177,7 +210,7 @@ document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',
 
 shown='tri';document.body.dataset.era=shown;size();requestAnimationFrame(loop);
 fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(md=>{const y=new Set();for(const m of md.matchAll(/^##\s+(\d{4})-(\d{2})-(\d{2})/gm))y.add(pad(new Date(+m[1],+m[2]-1,+m[3])));jdays=y;if(state&&state.days)render()}).catch(()=>{});
-$('#goals').addEventListener('click',goalToggle);
+$('#goals').addEventListener('click',goalToggle);$('#goals').addEventListener('click',goalAction);$('#goals').addEventListener('submit',goalAdd);
 const plainTodo=()=>fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
 function loadTodo(){return (OWN()?GG.store.load('TODO.md').catch(plainTodo):plainTodo())}
 if(window.GG&&GG.store&&!framedQ){const nav=document.querySelector('nav.nav');if(nav)nav.insertBefore(GG.store.button(),nav.querySelector('.ggp-me'));GG.store.onChange(()=>loadTodo().then(md=>{src=md;state=parse(md);render();refreshDay()}))}
