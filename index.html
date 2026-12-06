@@ -98,6 +98,8 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;color:var(--sand);t
 .dbar{height:10px;background:#06141e;margin-bottom:12px;box-shadow:inset 0 0 0 2px var(--line)}.dbar i{display:block;height:100%;background:var(--acc)}
 .dcard ul{list-style:none;margin:0;padding:0}.dcard li{display:flex;gap:8px;padding:7px 0;border-bottom:2px dashed rgba(157,188,203,.15)}
 .dcard em{font-style:normal;display:block;width:fit-content;font-size:12px;line-height:1.5;padding:0 6px;margin-bottom:3px;background:var(--c);color:#14202a}
+.dcard.egg{text-align:center;width:340px}.dcard.egg canvas{display:block;width:240px;height:240px;margin:6px auto 14px;image-rendering:pixelated;box-shadow:0 0 0 3px #9fd8ff,0 0 0 6px #0b1630}.dcard.egg .dstat{line-height:1.7;word-break:keep-all}.dcard.egg .dhow b{color:var(--sand);font-weight:400}
+#sea.egg-on{cursor:pointer}#sea:focus-visible{outline:3px solid var(--sand);outline-offset:-3px}
 .dhow{margin:14px 0 0;font-size:12px;color:var(--mute)}.dhow code{font-family:inherit;color:var(--sand)}
 @media(max-width:620px){.cal{gap:3px}.mday{min-height:58px;padding:4px 3px 5px;gap:2px}.mday .n{font-size:15px}.mday i{font-size:0;line-height:0;height:5px;padding:0}.mday .frz,.mday .more{display:none}.wd{font-size:10px;letter-spacing:0}#wkLabel .mname{font-size:24px}}
 .calnote b{color:#9fd8ff;font-weight:400}
@@ -224,6 +226,14 @@ function cloud(b,x,y,len,c){rect(b,x,y,len,2,c);rect(b,x+3,y-1,len-7,1,c);rect(b
 function tree(b,x,base,h,E){for(let i=0;i<h;i++){px(b,x,base-i,i%3?'#5a3a24':'#7a5232');px(b,x+1,base-i,'#4a2e1c')}
  const t=base-h;[[-1,0],[1,0],[-1,-.6],[1,-.6],[-.5,-1],[.5,-1]].forEach(([dx,dy],j)=>{for(let k=1;k<7;k++)px(b,x+dx*k+(dx>0),t+dy*k*.6+k*k*.09,j%2?E.grass:E.plant)})}
 
+const SNOWPAL={H:'#20202a',h:'#44445a',R:'#d42a3a',r:'#f05a5a',W:'#ffffff',S:'#c8dcec',E:'#20202a',N:'#f0821e',K:'#20202a',F:'#d42a3a',f:'#9a1a2a',b:'#6a4424'};
+const SNOW_S=['..HHHHH..','..RRrRR..','.HHHHHHH.','..WWWWS..','.WEWWEWS.','.WWWNNWS.','..WEEEW..','bFFFFFFFb','.bWWFWSb.','.WWWFWWS.','WWWKWWWSS','WWWWWWWSS','.WWWKWWS.','..SSSSS..'];
+const SNOW_L=['.......HHHHHHH.......','.......HhHHHHH.......','.......HhHHHHH.......','.......RrRRRRR.......','......HHHHHHHHH......','.......WWWWWWS.......','......WWEWWWEWS......','......WWWWWWWWS......','......WWWWNNNNS......','......WEWWWWWES......','.......WEEEEES.......','........WWWWS........','b.....FFFFFFFFF.....b','.b....FfFfFfFfF....b.','..b..WWWWWWWFFWS..b..','...bWWWWWWWWFFWSSb...','....WWWWKWWWFFWSS....','....WWWWWWWWFfWSS....','....WWWWKWWWWWWSS....','.....WWWWWWWWWSS.....','....WWWWWWWWWWWSSS...','...WWWWWWWKWWWWWSSS..','...WWWWWWWWWWWWWSSS..','...WWWWWWWKWWWWWSSS..','...WWWWWWWWWWWWWSSS..','....WWWWWWKWWWWSSS...','.....WWWWWWWWWSSS....','.......SSSSSSSS......'];
+function snowman(b,rows,x0,y0,line){const g=(x,y)=>(rows[y]||'')[x]||'.';
+ for(let y=-1;y<=rows.length;y++)for(let x=-1;x<=rows[0].length;x++){const c=g(x,y);
+  if(c!=='.'){px(b,x0+x,y0+y,SNOWPAL[c]);continue}
+  let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=g(x+dx,y+dy);if(q!=='.'&&q!=='b')n=1}
+  if(n)px(b,x0+x,y0+y,line)}}
 let bw=0,bh=0,bg=null,frame=null,img=null,mobs=[],weeds=[],tick=0,shown='tri',frost=0,rexAt=null;
 /* time of day: the sky follows the clock (?tod=dawn|day|dusk|night to preview) */
 const TOD={dawn:{name:'새벽',sky:['#3a3a78','#7a5a9a','#d88a9a','#f8b890','#ffe0b0'],sun:'#fff0c0',sunY:.88,sunR:.09,cloud:'#f8c0c0',dark:0},
@@ -252,7 +262,8 @@ function build(){
  grad(b,WL,FY,E.water,1);
  rect(b,0,WL,W,1,mix(E.water[0],'#ffffff',.45));
  if(E.frost>=2){for(let x=0;x<W;x++){const th=3+Math.round(Math.sin(x*.21)*.8+Math.sin(x*.07)*.7);for(let y=0;y<th;y++)px(b,x,WL+y,y===0?'#ffffff':(x*7+y*3)%13===0?'#a8d0e4':'#dcefff');if(x%9===0||x%13===0){const ln=2+((x*5)%5);for(let j=0;j<ln;j++)px(b,x,WL+th+j,j===ln-1?'#ffffff':'#c4e4f4')}}
-  for(let i=0;i<W/18;i++){const x=Math.round(r()*W);for(let j=0;j<4;j++)px(b,x+j,WL+1+(j%2),'#8ab8d0')}}
+  for(let i=0;i<W/18;i++){const x=Math.round(r()*W);for(let j=0;j<4;j++)px(b,x+j,WL+1+(j%2),'#8ab8d0')}
+  snowman(b,SNOW_S,Math.round(W*.56),WL-SNOW_S.length+1,'#3e5070')}
  else if(E.frost===1){for(let i=0;i<W/12;i++){const x=Math.round(r()*W),len=3+Math.round(r()*6);rect(b,x,WL,len,1,'#f4fbff');rect(b,x+1,WL+1,Math.max(1,len-2),1,'#cde8f4')}}
  for(let x=0;x<W;x++){const h=Math.round((Math.sin(x*.05)*.5+Math.sin(x*.13+2)*.3+1)*H*.06);for(let y=FY-h;y<FY;y++)px(b,x,y,mix(E.water[3],E.water[2],.35))}
  const ix=Math.round(W*.72);
@@ -379,8 +390,38 @@ function openDay(ts,btn){
  document.body.appendChild(dlg);dlg.querySelector('.dclose').focus();
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.dclose'))closeDay()});
 }
-function closeDay(){if(!dlg)return;dlg.remove();dlg=null;if(dlgFrom&&dlgFrom.focus)dlgFrom.focus()}
+function closeDay(){if(!dlg)return;cancelAnimationFrame(eggRaf);dlg.remove();dlg=null;if(dlgFrom&&dlgFrom.focus)dlgFrom.focus()}
 document.addEventListener('keydown',e=>{if(dlg&&e.key==='Escape')closeDay()});
+/* ---------- 이스터에그: 빙하기에 바다를 누르면 눈사람 ---------- */
+const iceNow=()=>!!(ERAS[shown]&&ERAS[shown].ice)||frost>=2;
+function eggs(id){let a=[];try{a=JSON.parse(localStorage.getItem('gg-eggs')||'[]')}catch(e){}if(id&&!a.includes(id)){a.push(id);try{localStorage.setItem('gg-eggs',JSON.stringify(a))}catch(e){}}return a}
+let eggRaf=0;
+function eggScene(c){const W=40,H=40,b=new Buf(W,H),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const flakes=Array.from({length:22},(_,i)=>({x:(i*17)%W,y:(i*11)%H,v:.15+(i%4)*.08}));
+ const tree=(cx,base,h)=>{for(let j=0;j<h;j++){const w=Math.round((j+2)*.42);for(let i=-w;i<=w;i++)px(b,cx+i,base-h+j,(i+j)%5===0?'#a8cfe8':i<0?'#8ab8dc':'#76a6cc')}rect(b,cx,base,1,2,'#76a6cc');for(let j=2;j<h;j+=3)px(b,cx-Math.round((j+2)*.42)+1,base-h+j,'#e8f4fc')};
+ const ctx=c.getContext('2d'),img=new ImageData(new Uint8ClampedArray(b.d.buffer),W,H);let t=0;
+ function paint(){grad(b,0,22,['#6ea8dc','#86b8e4','#a4cbea']);grad(b,22,H,['#a4cbea','#bcdaf0']);
+  tree(5,33,16);tree(35,33,18);tree(30,31,9);tree(10,31,8);
+  for(let y=33;y<H;y++)for(let x=0;x<W;x++)px(b,x,y,y===33?'#ffffff':(x*3+y*7)%11===0?'#c8dcec':(x+y)%2?'#eef6fc':'#dcebf6');
+  snowman(b,SNOW_L,10,7,'#3e5070');
+  flakes.forEach(f=>{if(!still){f.y+=f.v;if(f.y>H)f.y=0}px(b,Math.round(f.x+Math.sin((t+f.x)*.08)),Math.round(f.y),'#ffffff')});
+  ctx.putImageData(img,0,0);t++;if(!still&&dlg&&dlg.contains(c))eggRaf=requestAnimationFrame(paint)}
+ paint()}
+function openEgg(from){
+ closeDay();dlgFrom=from;const n=eggs('snowman').length;
+ dlg=document.createElement('div');dlg.className='dback';
+ dlg.innerHTML=`<div class="dcard ice egg" role="dialog" aria-modal="true" aria-labelledby="eTitle"><button class="dclose" aria-label="닫기">×</button>
+  <canvas width="40" height="40" aria-label="눈 내리는 숲 속 눈사람 픽셀아트"></canvas>
+  <p class="dym">빙하기 이스터에그</p><h3 id="eTitle">이스터에그입니다!</h3>
+  <p class="dstat">블로그 주인장이 게으르다는 걸 발견하셨어요!!<br>앞으로 많은 이스터에그가 있으니 많이 찾아주세요.</p>
+  <p class="dhow">찾은 이스터에그 <b>${n}</b>개</p></div>`;
+ document.body.appendChild(dlg);eggScene(dlg.querySelector('canvas'));dlg.querySelector('.dclose').focus();
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.dclose'))closeDay()});
+}
+const seaLabel=cv.getAttribute('aria-label');
+function eggState(){const on=iceNow();cv.classList.toggle('egg-on',on);if(on){cv.setAttribute('role','button');cv.tabIndex=0;cv.setAttribute('aria-label','얼어붙은 빙하기 바다. 눌러 보세요, 뭔가 숨어 있어요')}else{cv.removeAttribute('role');cv.removeAttribute('tabindex');cv.setAttribute('aria-label',seaLabel)}}
+cv.addEventListener('click',()=>{if(iceNow())openEgg(cv)});
+cv.addEventListener('keydown',e=>{if(iceNow()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEgg(cv)}});
 $('#cal').addEventListener('click',e=>{const b=e.target.closest('.mday[data-d]');if(b)openDay(+b.dataset.d,b)});
 function renderGoals(){
  $('#goals').innerHTML=state.groups.map(g=>{const all=g.quests.flatMap(q=>q.tasks),d=all.filter(t=>t.done).length;
@@ -397,7 +438,7 @@ function stats(){
  const idleN=idle(),iceOn=idleN>=3,fr=idleN===2?1:0;
  const target=auto?(iceOn?'ice':eraOf(p)):shown,E=ERAS[target];
  if(target!==shown||fr!==frost){shown=target;frost=fr;if(bw){build();spawn();draw()}}
- document.body.dataset.era=shown;
+ document.body.dataset.era=shown;eggState();
  $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs+' · 지금은 '+TOD[todNow].name;$('#xpBar').style.width=pct+'%';
  const nx=p<.4?['쥐라기',.4]:p<.75?['백악기',.75]:null;
  $('#eNext').textContent=shown==='ice'?(auto?`${idleN}일째 아무것도 안 해서 바다가 얼었어요. 오늘 하나만 체크해도 녹아요`:'3일 연속 아무것도 안 하면 이렇게 얼어붙어요'):auto&&fr?'이틀 쉬었더니 살얼음이 꼈어요. 내일도 쉬면 빙하기예요':nx?`${nx[0]}까지 목표 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';

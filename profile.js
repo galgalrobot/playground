@@ -5,6 +5,7 @@
 (function(){
 if(window.__ggProfile)return;window.__ggProfile=1;
 var SITE='https://galgalrobot.github.io/playground/';
+var ME=(document.currentScript&&document.currentScript.src)||'',HERE=ME?ME.replace(/[^/]*$/,''):SITE;
 var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- colour helpers ---------- */
@@ -218,6 +219,7 @@ function embedSetup(){
  }
 }
 window.ggProfile={open:open,close:close};
-function boot(){init();embedSetup()}
+function cursor(){if(window.__ggCursor||document.querySelector('script[data-gg-cursor]'))return;var t=document.createElement('script');t.src=HERE+'cursor.js';t.async=true;t.setAttribute('data-gg-cursor','');document.head.appendChild(t)}
+function boot(){init();embedSetup();cursor()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
