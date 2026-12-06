@@ -18,7 +18,11 @@ h1,h2,b{font-family:Galmuri14,Galmuri11,sans-serif;font-weight:400}
 button{font:inherit;color:inherit}
 a{color:var(--sand)}
 .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:20px;max-width:1340px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:18px;padding-bottom:20px;max-width:1340px;margin:0 auto}
+.nav{display:flex;gap:4px;padding-top:14px;max-width:1340px;margin:0 auto}
+.nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;text-decoration:none;color:var(--mute);box-shadow:inset 0 0 0 2px var(--line);font-size:15px}
+.nav a[aria-current=page]{background:var(--acc);color:#0b2030;box-shadow:none}
+.nav a:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;color:var(--sand);text-wrap:balance}
 .top p{margin:8px 0 0;color:var(--mute);max-width:46ch}
 .stats{display:flex;gap:10px;flex-wrap:wrap}
@@ -95,6 +99,7 @@ li:last-child{border-bottom:0}
 </style>
 </head>
 <body data-era="tri">
+<nav class="band nav" aria-label="페이지"><a href="./" aria-current="page">퀘스트 로그</a><a href="journal.html">일지</a></nav>
 <header class="band top">
   <div>
     <h1 id="title">galgalrobot의 공룡시대</h1>
