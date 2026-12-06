@@ -12,6 +12,7 @@
 :root{color-scheme:dark;--bg:#0b2232;--deep:#06141e;--panel:#113447;--panel2:#0e2b3c;--line:#2b6a80;--ink:#eef7f2;--mute:#a3c7cf;--sand:#f2da9c;--acc:#ff8a4c}
 body[data-era=jur]{--acc:#6fdca8}
 body[data-era=cre]{--acc:#ff7aa6}
+body[data-era=ice]{--acc:#9fd8ff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Galmuri11,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
@@ -52,7 +53,7 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;color:var(--sand);t
 .sec h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
 .hint{font-size:13px;color:var(--mute)}
 .wknav{display:flex;align-items:center;gap:8px}
-.wknav b{font-size:17px;min-width:11em;text-align:center;white-space:nowrap}
+.wknav b{text-align:center;white-space:nowrap}
 .wknav button,.chips button{background:var(--panel2);border:0;box-shadow:inset 0 0 0 2px var(--line);min-width:44px;min-height:44px;cursor:pointer;font-size:20px}
 .wknav button:disabled{opacity:.35;cursor:default}
 .chips{display:flex;gap:6px;padding-bottom:6px;margin-bottom:12px}
@@ -61,12 +62,45 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;color:var(--sand);t
 .chips button[aria-pressed=true]{background:var(--acc);color:#14202a;box-shadow:none}
 .chips button[aria-pressed=true] span{color:#14202a}
 .wknav button:focus-visible,.chips button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
-.cal{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-@media(min-width:760px){.cal{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1100px){.cal{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .day{background:var(--panel);padding:10px 12px;min-height:120px;box-shadow:inset 0 0 0 2px rgba(43,106,128,.6)}
 .day.today{box-shadow:inset 0 0 0 3px var(--acc)}
 .day.off{opacity:.45}
+.day.ice{background:linear-gradient(180deg,#2a5878,#173a52);box-shadow:inset 0 0 0 2px #9fd8ff}
+.day .frz{display:inline-block;margin-left:6px;padding:0 6px;font-size:12px;line-height:1.5;background:#dff3ff;color:#14304a;vertical-align:1px}
+.calnote{margin:10px 0 0;font-size:13px;color:var(--mute)}
+#wkLabel{display:inline-flex;flex-direction:column;align-items:center;min-width:9em;font-weight:400}
+#wkLabel .mname{font:400 30px/1.1 Galmuri14,Galmuri11,sans-serif;color:var(--sand)}
+#wkLabel .mym{font-size:14px;color:var(--mute);letter-spacing:.1em}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{display:block;text-align:center;font-weight:400;font-size:13px;line-height:28px;letter-spacing:.1em;background:#06141e;color:var(--ink);clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.wd.sun{background:#d8453a;color:#fff}.wd.sat{background:#3a62d8;color:#fff}
+.mday{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:96px;padding:6px 6px 8px;border:0;text-align:left;font:inherit;color:var(--ink);background:var(--panel);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(43,106,128,.7),inset 0 -4px 0 rgba(0,0,0,.25);clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.mday:hover{background:#174560}.mday:focus-visible{outline:3px solid var(--sand);outline-offset:-3px}
+.mday .n{font:400 20px/1 Galmuri14,Galmuri11,sans-serif;text-align:right}
+.mday.sun .n{color:#ff7a6a}.mday.sat .n{color:#86a8ff}
+.mday i{display:block;font-style:normal;font-size:11px;line-height:16px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--c);color:#14202a}
+.mday i.done{opacity:.5;text-decoration:line-through}
+.mday .more{font-size:11px;color:var(--mute)}
+.mday .frz{position:absolute;left:6px;top:6px;margin:0}
+.mday.today{box-shadow:inset 0 0 0 3px var(--acc),inset 0 -4px 0 rgba(0,0,0,.25)}
+.mday.off{opacity:.42}
+.mday.ice{background:linear-gradient(180deg,#2f6688,#173a52);box-shadow:inset 0 0 0 2px #9fd8ff,inset 0 -4px 0 rgba(0,0,0,.25)}
+.mday.blank{background:transparent;box-shadow:inset 0 0 0 2px rgba(43,106,128,.22);cursor:default}
+.dback{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,12,22,.72)}
+.dcard{position:relative;width:380px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px 22px 18px;background:var(--panel);box-shadow:inset 0 0 0 3px var(--line),inset 0 -6px 0 rgba(0,0,0,.3);clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px))}
+.dcard.ice{background:linear-gradient(180deg,#2f6688,#173a52);box-shadow:inset 0 0 0 3px #9fd8ff}
+.dclose{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:rgba(3,12,22,.5);color:var(--ink);font-size:20px;cursor:pointer}
+.dclose:focus-visible{outline:3px solid var(--sand)}
+.dym{margin:0;font-size:13px;color:var(--mute);letter-spacing:.1em}
+.dcard h3{margin:2px 0 6px;font:400 26px/1.2 Galmuri14,Galmuri11,sans-serif;color:var(--sand)}
+.dcard h3 span{font-size:16px;color:var(--mute)}
+.dstat{margin:0 0 12px;font-size:14px}
+.dbar{height:10px;background:#06141e;margin-bottom:12px;box-shadow:inset 0 0 0 2px var(--line)}.dbar i{display:block;height:100%;background:var(--acc)}
+.dcard ul{list-style:none;margin:0;padding:0}.dcard li{display:flex;gap:8px;padding:7px 0;border-bottom:2px dashed rgba(157,188,203,.15)}
+.dcard em{font-style:normal;display:block;width:fit-content;font-size:12px;line-height:1.5;padding:0 6px;margin-bottom:3px;background:var(--c);color:#14202a}
+.dhow{margin:14px 0 0;font-size:12px;color:var(--mute)}.dhow code{font-family:inherit;color:var(--sand)}
+@media(max-width:620px){.cal{gap:3px}.mday{min-height:58px;padding:4px 3px 5px;gap:2px}.mday .n{font-size:15px}.mday i{font-size:0;line-height:0;height:5px;padding:0}.mday .frz,.mday .more{display:none}.wd{font-size:10px;letter-spacing:0}#wkLabel .mname{font-size:24px}}
+.calnote b{color:#9fd8ff;font-weight:400}
 .day h3{margin:0 0 6px;font-size:14px;font-weight:400;color:var(--mute)}
 .day h3 b{font-size:18px;color:var(--ink);margin-right:2px}
 .day li{padding:6px 0}
@@ -124,13 +158,15 @@ li:last-child{border-bottom:0}
     <button data-v="tri" aria-pressed="false">트라이아스기</button>
     <button data-v="jur" aria-pressed="false">쥐라기</button>
     <button data-v="cre" aria-pressed="false">백악기</button>
+    <button data-v="ice" aria-pressed="false">빙하기</button>
   </div>
-  <span class="hint">40%에 쥐라기, 75%에 백악기로 넘어가요</span>
+  <span class="hint">40%에 쥐라기, 75%에 백악기로 넘어가요. 3일 연속 아무것도 안 하면 빙하기가 와요</span>
 </nav>
 <section class="band sec" id="calBand" aria-labelledby="calH">
-  <div class="sech"><h2 id="calH">캘린더</h2><div class="wknav"><button id="wkPrev" aria-label="이전 주">‹</button><b id="wkLabel">1주차</b><button id="wkNext" aria-label="다음 주">›</button></div></div>
+  <div class="sech"><h2 id="calH">캘린더</h2><div class="wknav"><button id="wkPrev" aria-label="이전 달">‹</button><b id="wkLabel">December</b><button id="wkNext" aria-label="다음 달">›</button></div></div>
   <div class="scroll chips" id="wkChips"></div>
   <div class="cal" id="cal"></div>
+  <p class="calnote" id="calNote">날짜를 누르면 그날 할 일이 자세히 나와요. 체크한 게 하나도 없는 날은 <b>얼음</b>으로 남아요. 이틀이면 살얼음, 사흘이면 빙하기예요.</p>
 </section>
 <section class="band sec" aria-labelledby="goalH">
   <div class="sech"><h2 id="goalH">겨울방학 목표</h2><span class="hint">진행도가 바다의 시대를 바꿔요</span></div>
@@ -143,7 +179,8 @@ const $=s=>document.querySelector(s);
 const ERAS={
  tri:{name:'트라이아스기',yrs:'약 2억 5200만 ~ 2억 100만 년 전',sky:['#552848','#93384c','#d4553e','#f08a46','#ffc66c'],sun:'#fff0a8',sunX:.36,sunY:.4,sunR:.1,cloud:'#ffb07a',far:'#a9524a',land:'#93452c',grass:'#cf9a48',water:['#3aa3a8','#23788e','#164f6c','#0c2f48'],sand:['#c4945a','#9a7042'],plant:'#7ea84a',rep:[['ichthy',2],['plesio',1]],ammo:6,nauti:1,ptero:1,shore:'dino',dpal:'dino'},
  jur:{name:'쥐라기',yrs:'약 2억 100만 ~ 1억 4500만 년 전',sky:['#1d5a98','#3a86c4','#6db4de','#a8dcea','#e2f5ee'],sun:'#fffbe0',sunX:.32,sunY:.3,sunR:.09,cloud:'#ffffff',far:'#5e98a0',land:'#3d7a3c',grass:'#8fd05a',water:['#2bb5b0','#1a8496','#11587a','#0a3150'],sand:['#d6b878','#a88a54'],plant:'#4fae6a',rep:[['plesio',1],['ichthy',2]],ammo:4,nauti:2,ptero:2,shore:'sauro',dpal:'sauro'},
- cre:{name:'백악기',yrs:'약 1억 4500만 ~ 6600만 년 전',sky:['#2a2150','#5a3878','#a14f7e','#e2717a','#ffae6e'],sun:'#ffd27a',sunX:.38,sunY:.92,sunR:.15,cloud:'#f09aa0',far:'#493868',land:'#3b5638',grass:'#7caa52',water:['#3d86a8','#286088','#1a3f66','#0e2444'],sand:['#bfa070','#8a7050'],plant:'#5aa078',rep:[['mosa',1],['plesio',1]],ammo:4,nauti:1,ptero:3,shore:'sauro',dpal:'sauro2',volcano:1}
+ cre:{name:'백악기',yrs:'약 1억 4500만 ~ 6600만 년 전',sky:['#2a2150','#5a3878','#a14f7e','#e2717a','#ffae6e'],sun:'#ffd27a',sunX:.38,sunY:.92,sunR:.15,cloud:'#f09aa0',far:'#493868',land:'#3b5638',grass:'#7caa52',water:['#3d86a8','#286088','#1a3f66','#0e2444'],sand:['#bfa070','#8a7050'],plant:'#5aa078',rep:[['mosa',1],['plesio',1]],ammo:4,nauti:1,ptero:3,shore:'rex',dpal:'rex',volcano:1},
+ ice:{name:'빙하기',yrs:'공부를 며칠 쉬면 찾아오는 시대',sky:['#7f9cb8','#9cb6cc','#bcd0e0','#d8e6f0','#eef6fa'],sun:'#ffffff',sunX:.3,sunY:.35,sunR:.07,cloud:'#f4f8fc',far:'#b8cadc',land:'#cfdce8',grass:'#ffffff',water:['#76aac4','#4a84a6','#2c5c80','#163856'],sand:['#c4d0da','#98a8b6'],plant:'#88aeb6',rep:[['plesio',1]],ammo:2,nauti:1,ptero:0,shore:'dino',dpal:'dinoIce',ice:1}
 };
 const SP={
  plesio:{rows:["                        ###  ","                       ##e###","                      ###    ","                     ##      ","                    ##       ","     #########     ##        ","  ##################         ","###################          ","  #oooooooooooooo#           ","    ff       ff              ","   ff       ff               "],pal:['#3f7f86','#74b8ac','#24505c','#cfe4c4','#2d6670']},
@@ -155,7 +192,9 @@ const SP={
  dino:{rows:["             ####  ","            ##e####","            ###    ","           ##      ","    ##########     ","###########oo#     ","      ######  #    ","       #  #        ","       #  #        ","      ##  ##       "],pal:['#5f7a44','#92b05a','#3a4f2a','#d8d8a0','#4a6036']}
 };
 SP.sauro2={rows:SP.sauro.rows,pal:['#6a6a8a','#9a98b8','#403e5a','#d0c8d8','#54546e']};
-const ICONS={ptero:'익룡',ammo:'암모나이트',mosa:'모사사우루스',plesio:'수장룡',ichthy:'어룡',nauti:'앵무조개',sauro:'용각류',dino:'초기 공룡'};
+SP.dinoIce={rows:SP.dino.rows,pal:['#9ab4c4','#dceaf2','#6a8494','#eef4f8','#7a94a4']};
+SP.rex={rows:["                    ########  ","                   ##e#######","                   ##########","                   ######cccc","                   #######   ","                  ######     ","#              #########     ","###         ###########f     "," #######################f    ","    ############oooooo##     ","       ##########oooo##      ","         #########           ","          ##    ##           ","          ##     ##          ","         ###    ###          "],pal:['#5e8a4a','#8ab86a','#3e6034','#e8d8a8','#3e6034','#fffbe8']};
+const ICONS={rex:'티라노사우루스',ptero:'익룡',ammo:'암모나이트',mosa:'모사사우루스',plesio:'수장룡',ichthy:'어룡',nauti:'앵무조개',sauro:'용각류',dino:'초기 공룡'};
 const AMMO=[['#f0d49a','#c08a4a'],['#eaa87c','#b0603a'],['#d8c4e2','#9a7ab0'],['#cfe0b0','#8aa060']];
 /* ---------- pixel renderer ---------- */
 const CC={};
@@ -185,20 +224,36 @@ function cloud(b,x,y,len,c){rect(b,x,y,len,2,c);rect(b,x+3,y-1,len-7,1,c);rect(b
 function tree(b,x,base,h,E){for(let i=0;i<h;i++){px(b,x,base-i,i%3?'#5a3a24':'#7a5232');px(b,x+1,base-i,'#4a2e1c')}
  const t=base-h;[[-1,0],[1,0],[-1,-.6],[1,-.6],[-.5,-1],[.5,-1]].forEach(([dx,dy],j)=>{for(let k=1;k<7;k++)px(b,x+dx*k+(dx>0),t+dy*k*.6+k*k*.09,j%2?E.grass:E.plant)})}
 
-let bw=0,bh=0,bg=null,frame=null,img=null,mobs=[],weeds=[],tick=0,shown='tri';
+let bw=0,bh=0,bg=null,frame=null,img=null,mobs=[],weeds=[],tick=0,shown='tri',frost=0,rexAt=null;
+/* time of day: the sky follows the clock (?tod=dawn|day|dusk|night to preview) */
+const TOD={dawn:{name:'새벽',sky:['#3a3a78','#7a5a9a','#d88a9a','#f8b890','#ffe0b0'],sun:'#fff0c0',sunY:.88,sunR:.09,cloud:'#f8c0c0',dark:0},
+ day:{name:'낮',sky:['#2a6ab0','#4a90d0','#78b8e4','#a8d8ee','#dff2f4'],sun:'#fffbe0',sunY:.22,sunR:.08,cloud:'#ffffff',dark:0},
+ dusk:{name:'노을',sky:['#552848','#93384c','#d4553e','#f08a46','#ffc66c'],sun:'#fff0a8',sunY:.6,sunR:.11,cloud:'#ffb07a',dark:.05},
+ night:{name:'밤',sky:['#060b22','#0c1838','#16264c','#22355e','#33466e'],sun:'#f4f0d8',sunY:.3,sunR:.06,cloud:'#3a4a6a',dark:.42,moon:1}};
+function todKey(){try{const q=new URLSearchParams(location.search).get('tod');if(TOD[q])return q}catch(e){}const h=new Date().getHours();return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
+let todNow=todKey();
+function env(){const B=ERAS[shown],T=TOD[todNow],k=B.ice?.55:.25,E=Object.assign({},B);
+ E.sky=T.sky.map((c,i)=>mix(c,B.sky[i],k));E.sun=T.moon?T.sun:mix(T.sun,B.sun,.3);E.sunY=T.sunY;E.sunR=T.sunR;E.cloud=mix(T.cloud,B.cloud,k);E.moon=T.moon;
+ if(T.dark){const d=T.dark,n='#050c1c';E.water=B.water.map(c=>mix(c,n,d));E.far=mix(B.far,n,d);E.land=mix(B.land,n,d*.7);E.grass=mix(B.grass,n,d*.7);E.sand=B.sand.map(c=>mix(c,n,d*.8));E.plant=mix(B.plant,n,d*.6)}
+ E.frost=B.ice?2:frost;return E}
 const cv=$('#sea'),ctx=cv.getContext('2d');
 function geo(){return{WL:Math.round(bh*.36),FY:Math.round(bh*.86)}}
 function build(){
- const E=ERAS[shown],W=bw,H=bh,{WL,FY}=geo(),b=new Buf(W,H),r=rng(97);
+ const E=env(),W=bw,H=bh,{WL,FY}=geo(),b=new Buf(W,H),r=rng(97);
  grad(b,0,WL,E.sky);
+ if(E.moon)for(let i=0;i<W/3;i++){const x=Math.round(r()*W),y=Math.round(r()*WL*.75);px(b,x,y,i%5?'#9fb0d8':'#ffffff')}
  for(let i=0;i<5;i++)cloud(b,Math.round(r()*W),Math.round(3+r()*WL*.5),Math.round(10+r()*22),E.cloud);
  const sx=Math.round(W*E.sunX),sy=Math.round(WL*E.sunY),sr=Math.max(4,Math.round(H*E.sunR));
  for(let dy=-sr;dy<=sr;dy++)for(let dx=-sr;dx<=sr;dx++){if(Math.hypot(dx,dy)>sr+.3)continue;if(dy>sr*.15&&(dy%3===0))continue;px(b,sx+dx,sy+dy,dy<-sr*.4?mix(E.sun,'#ffffff',.4):E.sun)}
+ if(E.moon)for(let dy=-sr;dy<=sr;dy++)for(let dx=-sr;dx<=sr;dx++)if(Math.hypot(dx-sr*.55,dy+sr*.2)<=sr*.85)px(b,sx+dx,sy+dy,E.sky[Math.min(4,Math.floor(sy/WL*5))]);
  for(let x=0;x<W;x++){const h=(Math.sin(x*.07+1)*.5+Math.sin(x*.023+3)*.9+1.6)*H*.03;const top=WL-Math.round(h);for(let y=top;y<WL;y++)px(b,x,y,y===top?mix(E.far,'#ffffff',.18):mix(E.far,E.sky[4],(y-top)/(h+1)*.35))}
  if(E.volcano){const vx=Math.round(W*.58),vh=Math.round(H*.2);for(let j=0;j<vh;j++){const half=Math.round(3+j*.9);for(let i=-half;i<=half;i++)px(b,vx+i,WL-vh+j,i<-half*.3?'#5c3e62':'#3a2a50')}
   rect(b,vx-3,WL-vh,7,1,'#ff9a3a');rect(b,vx-2,WL-vh-1,5,1,'#ffd27a');for(let j=1;j<6;j++)px(b,vx+(j%2),WL-vh+j*2,'#ff7a3a')}
  grad(b,WL,FY,E.water,1);
  rect(b,0,WL,W,1,mix(E.water[0],'#ffffff',.45));
+ if(E.frost>=2){for(let x=0;x<W;x++){const th=3+Math.round(Math.sin(x*.21)*.8+Math.sin(x*.07)*.7);for(let y=0;y<th;y++)px(b,x,WL+y,y===0?'#ffffff':(x*7+y*3)%13===0?'#a8d0e4':'#dcefff');if(x%9===0||x%13===0){const ln=2+((x*5)%5);for(let j=0;j<ln;j++)px(b,x,WL+th+j,j===ln-1?'#ffffff':'#c4e4f4')}}
+  for(let i=0;i<W/18;i++){const x=Math.round(r()*W);for(let j=0;j<4;j++)px(b,x+j,WL+1+(j%2),'#8ab8d0')}}
+ else if(E.frost===1){for(let i=0;i<W/12;i++){const x=Math.round(r()*W),len=3+Math.round(r()*6);rect(b,x,WL,len,1,'#f4fbff');rect(b,x+1,WL+1,Math.max(1,len-2),1,'#cde8f4')}}
  for(let x=0;x<W;x++){const h=Math.round((Math.sin(x*.05)*.5+Math.sin(x*.13+2)*.3+1)*H*.06);for(let y=FY-h;y<FY;y++)px(b,x,y,mix(E.water[3],E.water[2],.35))}
  const ix=Math.round(W*.72);
  for(let y=WL;y<FY;y++){const x0=Math.round(ix-(y-WL)*.35);for(let x=x0;x<W;x++)px(b,x,y,x<x0+1?mix(E.water[1],'#ffffff',.12):(((x*3+y*5)%11)<1?mix(E.water[2],E.plant,.35):mix(E.water[3],E.water[2],.4)))}
@@ -209,14 +264,15 @@ function build(){
  const lift=Math.round(H*.13);
  for(let x=ix;x<W;x++){const t=Math.min(1,(x-ix)/(W*.07));const top=WL-Math.round(lift*t+Math.sin(x*.3)*t);for(let y=top;y<WL;y++)px(b,x,y,y<top+2?E.grass:y<top+4?mix(E.grass,E.land,.5):E.land)}
  const gy=WL-lift;
+ if(E.frost>=2)for(let x=ix;x<W;x++){const t2=Math.min(1,(x-ix)/(W*.07)),top=WL-Math.round(lift*t2+Math.sin(x*.3)*t2);px(b,x,top,'#ffffff');px(b,x,top+1,'#eef6fa')}
  tree(b,Math.round(W*.83),gy,Math.round(H*.12),E);tree(b,Math.round(W*.95),gy+1,Math.round(H*.15),E);
  const sk=E.shore,swd=sw(sk),sh=SP[sk].rows.length;
- const dk=E.dpal;const keep=SP[sk];SP[sk]=SP[dk]||keep;sprite(b,sk,Math.round(W*.86)-swd/2,gy-sh+1,true);SP[sk]=keep;
+ const dk=E.dpal;const keep=SP[sk];SP[sk]=SP[dk]||keep;const shx=Math.round(W*.86-swd/2),shy=gy-sh+1;sprite(b,sk,shx,shy,true);SP[sk]=keep;rexAt=sk==='rex'?{x:shx,y:shy,w:swd}:null;
  weeds=[];for(let i=0;i<W/14;i++)weeds.push([Math.round(r()*W*.7),Math.round(4+r()*H*.1)]);
  bg=b;frame=new Buf(W,H);img=new ImageData(new Uint8ClampedArray(frame.d.buffer),W,H);
 }
 function spawn(){
- const E=ERAS[shown],{WL,FY}=geo(),r=rng(31),W=bw;mobs=[];
+ const E=env(),{WL,FY}=geo(),r=rng(31),W=bw;mobs=[];
  E.rep.forEach(([k,n])=>{for(let i=0;i<n;i++)mobs.push({k,x:r()*W,y:WL+(FY-WL)*(.22+r()*.4),v:(.28+r()*.2)*(i%2?-1:1),ph:r()*6})});
  const R=bh>110?3:2;
  for(let i=0;i<E.ammo;i++)mobs.push({k:'ammo',x:r()*W,y:WL+6+(FY-WL-12)*r(),v:(.08+r()*.1)*(r()<.5?-1:1),ph:r()*6,c:AMMO[i%4],R});
@@ -226,23 +282,27 @@ function spawn(){
  for(let i=0;i<12;i++)mobs.push({k:'bub',x:r()*W*.7,y:WL+r()*(FY-WL),v:.25+r()*.25,ph:r()*6});
 }
 function draw(){
- if(!bg)return;const E=ERAS[shown],{WL,FY}=geo(),W=bw,t=tick;frame.d.set(bg.d);
+ if(!bg)return;const E=env(),{WL,FY}=geo(),W=bw,t=tick;frame.d.set(bg.d);
  const sx=Math.round(W*E.sunX);for(let k=1;k<5;k++){const w=Math.max(1,Math.round(bh*E.sunR*(1.4-k*.25)));const o=Math.round(Math.sin(t*.3+k)*2);rect(frame,sx-w+o,WL+k*2,w*2,1,mix(E.sun,E.water[0],.35+k*.1))}
  for(let i=0;i<W/10;i++){if((i*7+t)%9<2)px(frame,(i*37+t)%W,WL+1+(i%3),'#ffffff')}
  weeds.forEach(([x,h],i)=>{for(let j=0;j<h;j++)px(frame,x+Math.round(Math.sin(t*.12+i+j*.3)*j/h*2),FY-j,j%2?E.plant:mix(E.plant,'#000000',.2))});
  for(const m of mobs){
-  if(m.k!=='bub'){m.x+=m.v;const span=m.k==='mosa'?44:32;if(m.v>0&&m.x>W+span)m.x=-span;if(m.v<0&&m.x<-span)m.x=W+span}
+  if(m.k!=='bub'){m.x+=m.v*(E.frost>=2?.35:1);const span=m.k==='mosa'?44:32;if(m.v>0&&m.x>W+span)m.x=-span;if(m.v<0&&m.x<-span)m.x=W+span}
   const bob=Math.round(Math.sin(t*.1+m.ph)*1.5),f=m.v<0;
   if(m.k==='ammo'||m.k==='nauti')ammo(frame,m.x,m.y+bob,m.R,m.c,!f,m.k==='nauti');
   else if(m.k==='ptero')sprite(frame,(Math.floor(t/4+m.ph)%2)?'pA':'pB',m.x,m.y+bob,false);
   else if(m.k==='fish'){for(let j=0;j<7;j++){const fx=m.x+(j%4)*4-(j>3?2:0),fy=m.y+(j>3?3:0)+Math.round(Math.sin(t*.2+j)*.6);px(frame,fx,fy,'#f2e6a0');px(frame,fx+(f?1:-1),fy,'#e0a050')}}
   else if(m.k==='bub'){m.y-=m.v;if(m.y<WL+2){m.y=FY-2;m.x=Math.random()*W*.7}px(frame,m.x+Math.round(Math.sin(t*.2+m.ph)),m.y,'#bfeaf0')}
   else sprite(frame,m.k,m.x,m.y+bob,f)}
+ if(E.frost){const n=E.frost>=2?W/4:W/14;for(let i=0;i<n;i++){const x=Math.round((i*53+Math.sin(t*.05+i)*6+t*.3)%W),y=Math.round((i*29+t*(.5+(i%3)*.25))%bh);px(frame,x,y,'#ffffff')}}
+ if(rexAt&&(t%60)>44){const R=rexAt,X=c=>R.x+(R.w-1-c);for(let c=24;c<=29;c++){px(frame,X(c),R.y+3,'#7a1a2a');px(frame,X(c),R.y+4,'#5a1020');px(frame,X(c),R.y+5,c%2?'#fffbe8':'#5e8a4a');px(frame,X(c),R.y+6,'#3e6034')}
+  for(let w=0;w<3;w++){const rx=X(29)-3-w*3-(t%4),ry=R.y+4;px(frame,rx,ry-1-w,'#fff6d8');px(frame,rx-1,ry,'#fff6d8');px(frame,rx,ry+1+w,'#fff6d8')}}
  ctx.putImageData(img,0,0);
 }
 function size(){const r=cv.getBoundingClientRect();if(!r.width)return;const P=r.width<620?3:4;const w=Math.ceil(r.width/P),h=Math.ceil(r.height/P);if(w===bw&&h===bh)return;bw=w;bh=h;cv.width=w;cv.height=h;build();spawn();draw()}
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let last=0;function loop(ts){if(!still.matches&&ts-last>83){last=ts;tick++;draw()}requestAnimationFrame(loop)}
+setInterval(()=>{const k=todKey();if(k!==todNow){todNow=k;if(bw){build();spawn();draw()}}},60000);
 const ro=new ResizeObserver(size);ro.observe(cv);
 
 
@@ -276,6 +336,8 @@ function parse(md){
  return out;
 }
 let state=parse(''),auto=true,week=0;
+const active=d=>(state.days[pad(d)]||[]).some(x=>x.done);
+function idle(){const t=t0();if(t<=state.start||active(t))return 0;let n=0;for(let d=addD(t,-1);d>=state.start&&!active(d);d=addD(d,-1))n++;return n}
 const eraOf=p=>p>=.75?'cre':p>=.4?'jur':'tri';
 function totals(){let d=0,n=0;state.quests.forEach(q=>q.tasks.forEach(t=>{n++;if(t.done)d++}));return{d,n,p:n?d/n:0}}
 const t0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
@@ -287,18 +349,39 @@ function iconCanvas(k){
  else{const sk=k==='ptero'?'pA':k;b=new Buf(sw(sk)+2,SP[sk].rows.length+2);sprite(b,sk,1,1+(SP[sk].a||0),false)}
  return b}
 function paintIcons(root){root.querySelectorAll('canvas.ico').forEach(c=>{const b=iconCanvas(c.dataset.i);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)})}
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+function months(){const out=[];for(let m=new Date(state.start.getFullYear(),state.start.getMonth(),1);m<state.end;m=new Date(m.getFullYear(),m.getMonth()+1,1))out.push(m);return out}
+function dayInfo(d){const today=t0(),items=state.days[pad(d)]||[],out=d<state.start||d>=state.end;return{items,out,isT:+d===+today,frozen:!out&&d<today&&d>=state.start&&!items.some(t=>t.done)}}
 function renderCal(){
- const W=weeks();week=Math.max(0,Math.min(week,W.length-1));const ws=W[week],today=t0();
- $('#wkLabel').textContent=`${week+1}주차 · ${pad(ws)} ~ ${pad(addD(ws,6))}`;
- $('#wkPrev').disabled=week===0;$('#wkNext').disabled=week===W.length-1;
- $('#wkChips').innerHTML=W.map((w,i)=>`<button data-w="${i}" aria-pressed="${i===week}">${i+1}주 <span>${pad(w)}</span></button>`).join('');
- let wd=0,wn=0;
- $('#cal').innerHTML=Array.from({length:7},(_,i)=>{const d=addD(ws,i),k=pad(d),items=state.days[k]||[],out=d<state.start||d>=state.end,isT=+d===+today;
-  items.forEach(t=>{wn++;if(t.done)wd++});
-  return `<section class="day${isT?' today':''}${out?' off':''}"><h3><b>${k}</b> ${DAY[d.getDay()]}${isT?' · 오늘':''}</h3>${items.length?`<ul>${items.map(t=>`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${t.cat?`<em style="--c:${catColor(t.cat)}">${esc(t.cat)}</em>`:''}${esc(t.t)}</span></li>`).join('')}</ul>`:`<p class="none">${out?'방학 밖':'비어 있음'}</p>`}</section>`}).join('');
- $('#sWeek').textContent=wn?wd+'/'+wn:'0/0';
- const on=$('#wkChips [aria-pressed=true]'),box=$('#wkChips');if(on)box.scrollLeft+=on.getBoundingClientRect().left-box.getBoundingClientRect().left-16;
+ const M=months();week=Math.max(0,Math.min(week,M.length-1));const m0=M[week],y=m0.getFullYear(),mo=m0.getMonth();
+ $('#wkLabel').innerHTML=`<span class="mname">${MON[mo]}</span><span class="mym">${y}.${String(mo+1).padStart(2,'0')}</span>`;
+ $('#wkPrev').disabled=week===0;$('#wkNext').disabled=week===M.length-1;
+ $('#wkChips').innerHTML=M.map((m,i)=>`<button data-w="${i}" aria-pressed="${i===week}">${m.getMonth()+1}월</button>`).join('');
+ const lead=m0.getDay(),days=new Date(y,mo+1,0).getDate(),cells=Math.ceil((lead+days)/7)*7;let h=WD.map((w,i)=>`<b class="wd${i===0?' sun':i===6?' sat':''}">${w}</b>`).join('');
+ for(let c=0;c<cells;c++){const n=c-lead+1;if(n<1||n>days){h+='<span class="mday blank" aria-hidden="true"></span>';continue}
+  const d=new Date(y,mo,n),I=dayInfo(d),wd=d.getDay(),done=I.items.filter(t=>t.done).length;
+  const label=`${mo+1}월 ${n}일 ${DAY[wd]}요일${I.isT?', 오늘':''}${I.frozen?', 얼음':''}, 할 일 ${I.items.length}개 중 ${done}개 완료`;
+  h+=`<button class="mday${wd===0?' sun':wd===6?' sat':''}${I.isT?' today':''}${I.out?' off':''}${I.frozen?' ice':''}" data-d="${+d}" aria-label="${label}"><span class="n">${n}</span>${I.frozen?'<span class="frz">얼음</span>':''}${I.items.slice(0,3).map(t=>`<i class="${t.done?'done':''}" style="--c:${catColor(t.cat)}">${esc(t.cat||t.t)}</i>`).join('')}${I.items.length>3?`<span class="more">+${I.items.length-3}</span>`:''}</button>`}
+ $('#cal').innerHTML=h;
+ const t=t0(),ref=t<state.start?state.start:t,ws=addD(ref,-((ref.getDay()+6)%7));let wd2=0,wn=0;for(let i=0;i<7;i++)(state.days[pad(addD(ws,i))]||[]).forEach(x=>{wn++;if(x.done)wd2++});
+ $('#sWeek').textContent=wd2+'/'+wn;
 }
+let dlg=null,dlgFrom=null;
+function openDay(ts,btn){
+ closeDay();dlgFrom=btn;const d=new Date(ts),I=dayInfo(d),done=I.items.filter(t=>t.done).length;
+ const status=I.out?'방학 계획 밖의 날이에요':I.frozen?'체크한 게 하나도 없어서 얼어붙은 날이에요':I.isT?(done?`오늘 ${done}개 했어요. 바다가 따뜻해요`:'오늘이에요. 하나만 체크해도 얼음을 막을 수 있어요'):d>t0()?'아직 오지 않은 날이에요':`${I.items.length}개 중 ${done}개 했어요`;
+ dlg=document.createElement('div');dlg.className='dback';
+ dlg.innerHTML=`<div class="dcard${I.frozen?' ice':''}" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="dclose" aria-label="닫기">×</button>
+  <p class="dym">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}</p><h3 id="dTitle">${d.getMonth()+1}월 ${d.getDate()}일 <span>${DAY[d.getDay()]}요일</span></h3>
+  <p class="dstat">${status}</p>
+  ${I.items.length?`<div class="dbar" aria-hidden="true"><i style="width:${Math.round(done/I.items.length*100)}%"></i></div><ul>${I.items.map(t=>`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${t.cat?`<em style="--c:${catColor(t.cat)}">${esc(t.cat)}</em>`:''}${esc(t.t)}</span></li>`).join('')}</ul>`:'<p class="none">이 날은 적어 둔 할 일이 없어요.</p>'}
+  <p class="dhow">TODO.md의 <code>### ${pad(d)}</code> 아래에 적고, 끝나면 <code>[x]</code>로 바꿔요.</p></div>`;
+ document.body.appendChild(dlg);dlg.querySelector('.dclose').focus();
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.dclose'))closeDay()});
+}
+function closeDay(){if(!dlg)return;dlg.remove();dlg=null;if(dlgFrom&&dlgFrom.focus)dlgFrom.focus()}
+document.addEventListener('keydown',e=>{if(dlg&&e.key==='Escape')closeDay()});
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('.mday[data-d]');if(b)openDay(+b.dataset.d,b)});
 function renderGoals(){
  $('#goals').innerHTML=state.groups.map(g=>{const all=g.quests.flatMap(q=>q.tasks),d=all.filter(t=>t.done).length;
   return `<h3 class="grp">${esc(g.name)} <span>${d}/${all.length}</span></h3><div class="grid">${g.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
@@ -311,25 +394,26 @@ function stats(){
  const{d,n,p}=totals(),pct=Math.round(p*100);$('#sDone').textContent=d+'/'+n;$('#sPct').textContent=pct+'%';
  const t=t0(),ds=Math.round((state.start-t)/864e5),de=Math.round((state.end-t)/864e5);
  $('#sDay').textContent=ds>0?'D-'+ds:de>0?'D-'+de:'개강!';$('#sDayL').textContent=ds>0?'방학 계획 시작까지':'개강까지';
- const target=auto?eraOf(p):shown,E=ERAS[target];
- if(target!==shown){shown=target;if(bw){build();spawn();draw()}}
+ const idleN=idle(),iceOn=idleN>=3,fr=idleN===2?1:0;
+ const target=auto?(iceOn?'ice':eraOf(p)):shown,E=ERAS[target];
+ if(target!==shown||fr!==frost){shown=target;frost=fr;if(bw){build();spawn();draw()}}
  document.body.dataset.era=shown;
- $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs;$('#xpBar').style.width=pct+'%';
+ $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs+' · 지금은 '+TOD[todNow].name;$('#xpBar').style.width=pct+'%';
  const nx=p<.4?['쥐라기',.4]:p<.75?['백악기',.75]:null;
- $('#eNext').textContent=nx?`${nx[0]}까지 목표 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
+ $('#eNext').textContent=shown==='ice'?(auto?`${idleN}일째 아무것도 안 해서 바다가 얼었어요. 오늘 하나만 체크해도 녹아요`:'3일 연속 아무것도 안 하면 이렇게 얼어붙어요'):auto&&fr?'이틀 쉬었더니 살얼음이 꼈어요. 내일도 쉬면 빙하기예요':nx?`${nx[0]}까지 목표 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
 }
 function render(){if(state.title){$('#title').textContent=state.title;document.title=state.title}renderCal();renderGoals();stats()}
 function goWeek(i){week=i;renderCal()}
 $('#wkPrev').addEventListener('click',()=>goWeek(week-1));
 $('#wkNext').addEventListener('click',()=>goWeek(week+1));
 $('#wkChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goWeek(+b.dataset.w)});
-$('#calBand').addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowLeft'&&week>0)goWeek(week-1);if(e.key==='ArrowRight')goWeek(week+1)});
+$('#calBand').addEventListener('keydown',e=>{if(e.target.closest('input')||e.target.closest('.mday'))return;if(e.key==='ArrowLeft'&&week>0)goWeek(week-1);if(e.key==='ArrowRight')goWeek(week+1)});
 document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;auto=v==='auto';if(!auto&&v!==shown){shown=v;if(bw){build();spawn();draw()}}
  document.querySelectorAll('.eras button').forEach(o=>o.setAttribute('aria-pressed',o===b));stats()}));
 
 shown='tri';document.body.dataset.era=shown;size();requestAnimationFrame(loop);
 fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(md=>{
- state=parse(md);const W=weeks(),t=t0();week=Math.max(0,W.findIndex(w=>t>=w&&t<addD(w,7)));render();
+ state=parse(md);const M=months(),t=t0();week=Math.max(0,M.findIndex(m=>t.getFullYear()===m.getFullYear()&&t.getMonth()===m.getMonth()));render();
 }).catch(()=>{$('#goals').innerHTML='<p class="none">TODO.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 
 }
