@@ -3,9 +3,9 @@ const WBASE='https://galgalrobot.github.io/playground/';
 const CSS=`
 html.gg-world{--gw-ink:#eaf6ff;--gw-mute:#a9c6da;--gw-sand:#ffd27a;--gw-line:#0b1630;--gw-acc:#5cc8d8;--gw-panel:rgba(8,22,44,.88);--gw-paper:#fbf6e8;
  --gw-step:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
-html.gg-world,html.gg-world body{background:#0b1630!important}
-#gg-world{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;image-rendering:pixelated;display:block}
-html.gg-world #wrap{position:relative;z-index:1;background:transparent!important}
+html.gg-world{background:#0b1630!important}html.gg-world body{background:transparent!important}
+#gg-world{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;image-rendering:pixelated;display:block}
+html.gg-world #wrap{background:transparent!important}
 html.gg-world .container,html.gg-world #content,html.gg-world .cover-list,html.gg-world .cover-gallery,html.gg-world .cover-footer,html.gg-world #footer{background:transparent!important;border-color:transparent!important}
 html.gg-world .gw-font,html.gg-world #header h1,html.gg-world .cover-list h2,html.gg-world .cover-gallery h2,html.gg-world .cover-slider .title,html.gg-world .hgroup h1{font-family:Galmuri14,Galmuri11,sans-serif!important;font-weight:400!important}
 
