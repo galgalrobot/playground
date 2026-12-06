@@ -114,13 +114,13 @@ function drawW(){
   const sp=c/(VH*.35);let tx,ty;
   if(sp<.5){tx=LX*.55+(LX-4-LX*.55)*(sp/.5);ty=top-3}
   else if(sp<1){const k=(sp-.5)/.5;tx=LX+(shore+8-LX)*k;ty=top-3+(HZ+3-top)*k}
-  else{if(!me.g||(t>me.gt&&!me.hold)){me.g={x:Math.random(),y:Math.random(),side:Math.random()<.5?0:1};me.gt=t+80+Math.floor(Math.random()*120)}
-   ty=Math.min(Math.max(HZ+6,c+VH*(.22+me.g.y*.6)),G.FL-8);
-   /* 글 창 뒤로 숨지 않게: 창 양옆 빈 바다에서만 떠다녀요 */
-   const sc=innerWidth/W,col=window.__gwCol,edge=cliff(ty)+14,Z=[];
-   if(col){const L0=edge,L1=Math.floor(col.l/sc)-10,R0=Math.ceil(col.r/sc)+10,R1=W-14;if(L1-L0>=4)Z.push([L0,L1]);if(R1-R0>=4)Z.push([R0,R1])}else Z.push([edge,W-14]);
-   const z=Z.length?Z[Math.min(Z.length-1,me.g.side)]:[W-14,W-14];tx=z[0]+(z[1]-z[0])*me.g.x}
-  const sea=sp>=1&&me.y>HZ+1,k1=sea?.012:.06,k2=sea?.015:.12,dx=tx-me.x;if(!me.hold){me.x+=dx*k1;me.y+=(ty-me.y)*k2}if(Math.abs(dx)>(sea?3:.6))me.f=dx<0;
+  else{if(!me.g||(t>me.gt&&!me.hold)){me.g={x:Math.random(),y:Math.random(),side:Math.floor(Math.random()*8)};me.gt=t+80+Math.floor(Math.random()*120)}
+   /* 글 창 뒤로 숨지 않게: 화면에서 비어 있는 바다(창 옆, 창 사이)에서만 떠다녀요 */
+   const sc=innerWidth/W,F=(window.__gwFree||[]).filter(z=>z.x1-z.x0>=10*sc&&z.y1-z.y0>=8*sc);
+   if(F.length){const z=F[me.g.side%F.length],pad=4*sc;ty=c+(z.y0+pad+(z.y1-z.y0-2*pad)*me.g.y)/sc;tx=(z.x0+pad+(z.x1-z.x0-2*pad)*me.g.x)/sc}
+   else{ty=c+VH*(.22+me.g.y*.6);tx=W-14}
+   ty=Math.min(Math.max(HZ+6,ty),G.FL-8);tx=Math.min(W-12,Math.max(cliff(ty)+14,tx))}
+  const sea=sp>=1&&me.y>HZ+1,far=Math.abs(tx-me.x)+Math.abs(ty-me.y)>24,k1=sea?(far?.035:.012):.06,k2=sea?(far?.05:.015):.12,dx=tx-me.x;if(sea&&me.pc!=null)me.y+=c-me.pc;me.pc=c;if(!me.hold){me.x+=dx*k1;me.y+=(ty-me.y)*k2}if(Math.abs(dx)>(sea?3:.6))me.f=dx<0;
   const swim=me.y>HZ+1,yy=me.y-c+(swim?Math.round(Math.sin(t*.12)*2+Math.sin(t*.047)*1.5):0);
   const sc=innerWidth/W;me.sx=me.x*sc;me.sy=(yy-1)*sc;me.sr=sc;me.vis=yy>-12&&yy<VH+12;
   if(yy>-12&&yy<VH+12){turtle(frame,me.x,yy,t,me.f,swim);
