@@ -36,6 +36,7 @@ var css='.ggs-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50
  +'.ggs-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:rgba(3,12,22,.5);color:#eaf6ff;font-size:18px;cursor:pointer}'
  +'.ggs-note{font-size:12px;color:#a9c6da}'
  +'.ggs-own{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin:0;font:15px/1 Galmuri11,sans-serif;border:0;border-radius:0;cursor:pointer;color:var(--mute,#a9c6da);background:transparent;box-shadow:inset 0 0 0 2px var(--line,#3e78a0)}'
+ +'.ggs-own{white-space:nowrap;flex:none}@media(max-width:600px){.ggs-own{padding:0 10px;font-size:14px}.ggs-own .ggs-t{display:none}.ggs-undo{min-width:40px;justify-content:center}}'
  +'.ggs-undo:disabled{opacity:.4;cursor:default}.ggs-undo[hidden]{display:none}.ggs-tact{margin-left:12px;padding:4px 8px;border:0;cursor:pointer;font:13px Galmuri11,sans-serif;color:#06141e;background:#ffd27a}'
  +'.ggs-own:hover{color:var(--ink,#eaf6ff)}.ggs-own:focus-visible{outline:3px solid var(--sand,#ffd27a);outline-offset:2px}.ggs-own.on{color:#0b2030;background:#8fdcae;box-shadow:none}';
 function style(){if(document.getElementById('ggs-css'))return;var s=document.createElement('style');s.id='ggs-css';s.textContent=css;document.head.appendChild(s)}
@@ -51,7 +52,7 @@ function undo(){if(!tok()||!hist.length)return;var h=hist.pop();paintUndo();
   if(now!=null)(restorers[h.path]||[]).forEach(function(f){try{f(now)}catch(x){}})})}
 function paintUndo(){document.querySelectorAll('.ggs-undo').forEach(function(b){var on=!!tok()&&hist.length>0;b.hidden=!tok();b.disabled=!on;
  b.title=on?'되돌리기: '+hist[hist.length-1].msg+' (⌘/Ctrl+Z)':'되돌릴 변경이 없어요';b.setAttribute('aria-label',on?'방금 바꾼 것 되돌리기: '+hist[hist.length-1].msg:'되돌릴 변경 없음')})}
-function undoButton(){style();var b=document.createElement('button');b.type='button';b.className='ggs-own ggs-undo';b.textContent='↶ 되돌리기';b.addEventListener('click',undo);paintUndo.call(null);setTimeout(paintUndo);return b}
+function undoButton(){style();var b=document.createElement('button');b.type='button';b.className='ggs-own ggs-undo';b.innerHTML='↶<span class="ggs-t"> 되돌리기</span>';b.addEventListener('click',undo);paintUndo.call(null);setTimeout(paintUndo);return b}
 document.addEventListener('keydown',function(e){if(!(e.metaKey||e.ctrlKey)||e.shiftKey||e.altKey||(e.key!=='z'&&e.key!=='Z'))return;
  var a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable))return;
  if(!tok()||!hist.length)return;e.preventDefault();undo()});
@@ -76,7 +77,7 @@ function login(){
     if(r.status===403||r.status===401){msg.innerHTML='토큰에 쓰기 권한이 없어요. GitHub 토큰 설정에서 <b>Contents</b>를 <b>Read and write</b>로 바꾸고 다시 눌러 주세요';return}
     try{localStorage.setItem(KEY,v)}catch(e){}d2.close();toast('주인장 모드가 켜졌어요');changed()})}).catch(function(s){msg.textContent=s===401?'토큰이 맞지 않아요':'확인하지 못했어요 ('+s+')'})}
  d2.el.querySelector('[data-a=go]').onclick=go;inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()})}
-function paintBtn(b){var on=!!tok();b.classList.toggle('on',on);b.textContent=on?'✎ 주인장 모드':'✎ 편집';b.setAttribute('aria-label',on?'주인장 모드 켜짐, 누르면 로그아웃 메뉴':'주인장 로그인')}
+function paintBtn(b){var on=!!tok();b.classList.toggle('on',on);b.innerHTML=on?'✎ 주인장<span class="ggs-t"> 모드</span>':'✎ 편집';b.setAttribute('aria-label',on?'주인장 모드 켜짐, 누르면 로그아웃 메뉴':'주인장 로그인')}
 function button(){style();var b=document.createElement('button');b.type='button';b.className='ggs-own';paintBtn(b);b.addEventListener('click',login);return b}
 window.GG=window.GG||{};
 window.GG.store={owner:function(){return !!tok()},load:load,save:function(p,t,m){return save(p,t,m)},undo:undo,undoButton:undoButton,onRestore:function(path,f){(restorers[path]=restorers[path]||[]).push(f)},toast:toast,login:login,button:button,dialog:dialog,onChange:function(f){listeners.push(f)}};
