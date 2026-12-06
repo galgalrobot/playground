@@ -100,7 +100,7 @@ li:last-child{border-bottom:0}
 </head>
 <body data-era="tri">
 <script src="splash.js"></script>
-<nav class="band nav" aria-label="페이지"><a href="./" aria-current="page">퀘스트 로그</a><a href="journal.html">일지</a></nav>
+<nav class="band nav" aria-label="페이지"><a href="./" aria-current="page">퀘스트 로그</a><a href="journal.html">일지</a><button class="ggp-me" data-gg-profile aria-label="galgalrobot 프로필 보기"><canvas data-gg-ava></canvas><span>galgalrobot</span></button></nav>
 <header class="band top">
   <div>
     <h1 id="title">galgalrobot의 공룡시대</h1>
@@ -333,5 +333,6 @@ fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then
 
 }
 </script>
+<script src="profile.js"></script>
 </body>
 </html>

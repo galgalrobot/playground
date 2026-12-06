@@ -54,6 +54,11 @@ GitHub에서 `TODO.md`를 열고 연필 아이콘을 눌러 고친 뒤 Commit �
 <script src="https://galgalrobot.github.io/playground/splash.js"></script>
 ```
 
+## 프로필 카드
+
+메뉴 오른쪽 프로필 버튼을 누르면 카드가 열리고 바닷물이 차오르며 모사사우루스가 뛰어올랐다 첨벙해요.
+뱃지(모사사우루스, 상어, 향유고래)를 누르면 그 친구가 뛰어올라요. 코드는 `profile.js` 하나예요.
+
 ## 공개하기 (GitHub Pages)
 
 저장소 Settings → Pages → Branch를 `main` / `(root)`로 두면 `https://<아이디>.github.io/<저장소>/`에서 보여요.

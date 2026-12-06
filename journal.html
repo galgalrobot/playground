@@ -81,7 +81,7 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
 </head>
 <body>
 <script src="splash.js"></script>
-<nav class="band wrap nav" aria-label="페이지"><a href="./">퀘스트 로그</a><a href="journal.html" aria-current="page">일지</a></nav>
+<nav class="band wrap nav" aria-label="페이지"><a href="./">퀘스트 로그</a><a href="journal.html" aria-current="page">일지</a><button class="ggp-me" data-gg-profile aria-label="galgalrobot 프로필 보기"><canvas data-gg-ava></canvas><span>galgalrobot</span></button></nav>
 <header class="band wrap top">
   <div>
     <h1 id="title">galgalrobot의 일지</h1>
@@ -291,5 +291,6 @@ fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).t
  .catch(()=>{$('#list').innerHTML='<p class="none">JOURNAL.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 }
 </script>
+<script src="profile.js"></script>
 </body>
 </html>
