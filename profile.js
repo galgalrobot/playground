@@ -197,7 +197,7 @@ function open(btn){
   +'<div class="ggp-badges">'+BADGES.map(function(b){return '<button data-k="'+b.k+'" title="'+b.t+' · '+b.d+'" aria-label="'+b.t+' 뱃지, '+b.d+' 첨벙 보기"><canvas></canvas></button>'}).join('')+'</div>'
   +'<div class="ggp-body"><h2 class="ggp-name" id="ggpName">galgalrobot</h2><p class="ggp-handle">굴렁쇠구름 · 겨울방학 공부 잠수 중</p><p class="ggp-hint">뱃지를 누르면 다른 친구가 첨벙해요</p>'
   +'<div class="ggp-box"><h3>소개</h3><p>중생대 바다에서 클라우드, 네트워크, 코딩테스트, 스프링부트, 프론트엔드를 공부하고 있어요.</p><h3>잠수 시작</h3><p>2026년 12월</p></div>'
-  +'<nav class="ggp-links" aria-label="링크"><a href="'+SITE+'">퀘스트 로그</a><a href="'+SITE+'journal.html">일지</a><a href="https://cloudhoop.tistory.com" target="_blank" rel="noopener">블로그</a><a href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub</a></nav></div>'
+  +'<nav class="ggp-links" aria-label="링크"><a href="'+SITE+'">퀘스트 로그</a><a href="'+SITE+'journal.html">일지</a><a href="https://cloudhoop.tistory.com" target="_blank" rel="noopener">블로그</a><a href="https://galgalrobot.github.io/" target="_blank" rel="noopener">GitHub</a></nav></div>'
   +'<canvas class="ggp-fx" aria-hidden="true"></canvas></div>';
  document.body.appendChild(back);
  var card=back.querySelector('.ggp-card');

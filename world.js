@@ -293,12 +293,12 @@ const COVER_TITLES={'리스트':'최근 탐험 기록','갤러리':'발견한 �
 function hud(){const h=document.getElementById('header');if(!h||h.querySelector('.gw-hud'))return;
  const n=(document.querySelector('#header .link_tit .c_cnt')||{}).textContent||'';const T=TOD[todNow];
  const d=document.createElement('div');d.className='gw-hud';
- d.innerHTML=`<a class="gw-gh" href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub ↗</a><b aria-hidden="true">${T.name}</b><b aria-hidden="true">올린 글 ${n.replace(/[()]/g,'')||0}편</b>`;h.appendChild(d);
+ d.innerHTML=`<a class="gw-gh" href="https://galgalrobot.github.io/" target="_blank" rel="noopener">GitHub ↗</a><b aria-hidden="true">${T.name}</b><b aria-hidden="true">올린 글 ${n.replace(/[()]/g,'')||0}편</b>`;h.appendChild(d);
  /* 햄버거 버튼 바로 오른쪽에서 띄워서 시작 */
  const place=()=>{const m=h.querySelector('.mobile-menu,button[class*=menu]'),hr=h.getBoundingClientRect();const r=m&&m.getBoundingClientRect();d.style.left=Math.max(64,r&&r.width?Math.round(r.right-hr.left+20):0)+'px'};
  place();addEventListener('resize',place);setTimeout(place,500)}
 function tidy(){
- document.querySelectorAll('.cover-footer nav ul').forEach(u=>{if(u.querySelector('.gw-gh-li'))return;const li=document.createElement('li');li.className='gw-gh-li';li.innerHTML='<a href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub</a>';u.appendChild(li)});
+ document.querySelectorAll('.cover-footer nav ul').forEach(u=>{if(u.querySelector('.gw-gh-li'))return;const li=document.createElement('li');li.className='gw-gh-li';li.innerHTML='<a href="https://galgalrobot.github.io/" target="_blank" rel="noopener">GitHub</a>';u.appendChild(li)});
  document.querySelectorAll('.cover-list h2,.cover-gallery h2').forEach(h=>{const m=h.textContent.trim().match(/^(리스트|갤러리) 예시/);if(m)h.textContent=COVER_TITLES[m[1]]});
  document.querySelectorAll('#content > .inner').forEach(i=>{if(i.querySelector('.hgroup,#article-view,.post-item,article,li')||i.textContent.trim().length>40)i.classList.add('gw-paper')});
 }
@@ -323,7 +323,7 @@ function menu(){const box=document.querySelector('.cover-slider a.text-box,.cove
 /* 거북이에 마우스를 올리면 주인장 정보 */
 let tip=null,tipHide=0;
 function meTip(){tip=document.createElement('div');tip.className='gw-me';tip.setAttribute('role','tooltip');
- tip.innerHTML='<b>galgalrobot</b><span class="lv">초록 바다거북 · 주인장</span><p>중생대 바다에서 클라우드, 네트워크, 코딩테스트, 스프링부트, 프론트엔드를 공부하고 있어요.</p><nav><a href="https://github.com/galgalrobot" target="_blank" rel="noopener">GitHub ↗</a><a href="'+WBASE+'">퀘스트 로그</a><a href="'+WBASE+'journal.html">일지</a></nav>';
+ tip.innerHTML='<b>galgalrobot</b><span class="lv">초록 바다거북 · 주인장</span><p>중생대 바다에서 클라우드, 네트워크, 코딩테스트, 스프링부트, 프론트엔드를 공부하고 있어요.</p><nav><a href="https://galgalrobot.github.io/" target="_blank" rel="noopener">GitHub ↗</a><a href="'+WBASE+'">퀘스트 로그</a><a href="'+WBASE+'journal.html">일지</a></nav>';
  document.body.appendChild(tip);
  tip.addEventListener('mouseenter',()=>{clearTimeout(tipHide);if(me)me.hold=1});tip.addEventListener('mouseleave',()=>hideTip());
  const BLOCK='a,button,input,textarea,select,label,#header,.gw-paper,.cover-list .inner,.cover-gallery .inner,.gw-menu,.gw-me,.title';
