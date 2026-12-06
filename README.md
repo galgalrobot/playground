@@ -45,6 +45,15 @@ GitHub에서 `TODO.md`를 열고 연필 아이콘을 눌러 고친 뒤 Commit �
 
 `좋음`, `미미`, `별로`라고 써도 알아들어요. 순서는 상관없고 최신 날짜가 위로 올라가요.
 
+## 입장 애니메이션
+
+`splash.js`가 처음 들어올 때 픽셀 수장룡 로딩 화면을 1초쯤 보여줘요(한 세션에 한 번, 클릭하면 바로 넘어가요).
+다른 곳(티스토리 스킨 등)에서도 아래 한 줄이면 같은 화면이 떠요.
+
+```html
+<script src="https://galgalrobot.github.io/playground/splash.js"></script>
+```
+
 ## 공개하기 (GitHub Pages)
 
 저장소 Settings → Pages → Branch를 `main` / `(root)`로 두면 `https://<아이디>.github.io/<저장소>/`에서 보여요.
