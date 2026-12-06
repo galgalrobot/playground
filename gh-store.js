@@ -30,7 +30,8 @@ var css='.ggs-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50
  +'.ggs-btn{font:14px/1 Galmuri11,sans-serif;padding:10px 14px;border:0;cursor:pointer;color:#06141e;background:#ffd27a;box-shadow:0 0 0 2px #0b1630,0 4px 0 2px #0b1630}.ggs-btn.sub{background:#9fc0d8}'
  +'.ggs-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:rgba(3,12,22,.5);color:#eaf6ff;font-size:18px;cursor:pointer}'
  +'.ggs-note{font-size:12px;color:#a9c6da}'
- +'.ggs-own{font:13px/1 Galmuri11,sans-serif;padding:8px 10px;border:0;cursor:pointer;color:#eaf6ff;background:rgba(6,20,30,.6);box-shadow:inset 0 0 0 2px #3e78a0}.ggs-own.on{color:#06141e;background:#6fdca8;box-shadow:inset 0 0 0 2px #0b1630}';
+ +'.ggs-own{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin:0;font:15px/1 Galmuri11,sans-serif;border:0;border-radius:0;cursor:pointer;color:var(--mute,#a9c6da);background:transparent;box-shadow:inset 0 0 0 2px var(--line,#3e78a0)}'
+ +'.ggs-own:hover{color:var(--ink,#eaf6ff)}.ggs-own:focus-visible{outline:3px solid var(--sand,#ffd27a);outline-offset:2px}.ggs-own.on{color:#0b2030;background:#8fdcae;box-shadow:none}';
 function style(){if(document.getElementById('ggs-css'))return;var s=document.createElement('style');s.id='ggs-css';s.textContent=css;document.head.appendChild(s)}
 var tt=null;
 function toast(msg,bad){style();var el=document.querySelector('.ggs-toast');if(!el){el=document.createElement('div');el.className='ggs-toast';el.setAttribute('role','status');document.body.appendChild(el)}
