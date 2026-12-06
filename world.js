@@ -179,7 +179,7 @@ html.gg-world{--gw-ink:#eaf6ff;--gw-mute:#a9c6da;--gw-sand:#ffd27a;--gw-line:#0b
 html.gg-world,html.gg-world body{background:#0b1630!important}
 #gg-world{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;image-rendering:pixelated;display:block}
 html.gg-world #wrap{position:relative;z-index:1;background:transparent!important}
-html.gg-world .container,html.gg-world #content,html.gg-world .cover-list,html.gg-world .cover-gallery,html.gg-world .cover-footer,html.gg-world #footer{background:transparent!important}
+html.gg-world .container,html.gg-world #content,html.gg-world .cover-list,html.gg-world .cover-gallery,html.gg-world .cover-footer,html.gg-world #footer{background:transparent!important;border-color:transparent!important}
 html.gg-world .gw-font,html.gg-world #header h1,html.gg-world .cover-list h2,html.gg-world .cover-gallery h2,html.gg-world .cover-slider .title,html.gg-world .hgroup h1{font-family:Galmuri14,Galmuri11,sans-serif!important;font-weight:400!important}
 
 /* HUD */
@@ -205,7 +205,7 @@ html.gg-world #header .menu button{filter:invert(1)}
 html.gg-world .cover-slider,html.gg-world .cover-slider ul,html.gg-world .cover-slider li{background:transparent!important}
 html.gg-world .cover-slider li{background-image:none!important}
 html.gg-world .cover-slider li::before,html.gg-world .cover-slider li::after{display:none!important}
-html.gg-world .cover-slider .title{color:#fff!important;font-size:clamp(30px,5vw,52px)!important;text-shadow:4px 4px 0 var(--gw-line),-2px -2px 0 var(--gw-line),2px -2px 0 var(--gw-line),-2px 2px 0 var(--gw-line)}
+html.gg-world .cover-slider .title{word-break:keep-all;color:#fff!important;font-size:clamp(30px,5vw,52px)!important;text-shadow:4px 4px 0 var(--gw-line),-2px -2px 0 var(--gw-line),2px -2px 0 var(--gw-line),-2px 2px 0 var(--gw-line)}
 html.gg-world .cover-slider .btn{font:15px/1 Galmuri11,sans-serif!important;color:#2a1a08!important;background:var(--gw-sand)!important;border:0!important;border-radius:0!important;padding:12px 18px!important;box-shadow:0 0 0 3px var(--gw-line),0 6px 0 3px var(--gw-line)!important;transition:transform .1s}
 html.gg-world .cover-slider a:hover .btn{transform:translateY(-2px)}
 html.gg-world .cover-slider .text-box::after{content:'▼ 스크롤하면 바다로 잠수해요';display:block;margin-top:22px;font:13px/1 Galmuri11,sans-serif;color:#fff;text-shadow:2px 2px 0 var(--gw-line);animation:gwBlink 1.2s steps(2) infinite}
@@ -229,8 +229,8 @@ html.gg-world .cover-footer li a{display:inline-block;padding:8px 14px;backgroun
 html.gg-world .cover-footer li a:hover{color:var(--gw-sand)!important}
 
 /* 글 읽는 화면: 밝은 양피지 창 (읽기 편하게) */
-html.gg-world #content > .inner{background:var(--gw-paper)!important;color:#1d2433;margin-top:36px!important;margin-bottom:60px!important;padding:40px 44px!important;box-shadow:inset 0 0 0 3px var(--gw-line),inset 0 0 0 7px #e8c890,inset 0 0 0 10px var(--gw-line);clip-path:var(--gw-step)}
-@media (max-width:760px){html.gg-world #content > .inner{padding:26px 20px!important;margin:16px 8px 40px!important}}
+html.gg-world #content > .inner.gw-paper{background:var(--gw-paper)!important;color:#1d2433;margin-top:36px!important;margin-bottom:60px!important;padding:40px 44px!important;box-shadow:inset 0 0 0 3px var(--gw-line),inset 0 0 0 7px #e8c890,inset 0 0 0 10px var(--gw-line);clip-path:var(--gw-step)}
+@media (max-width:760px){html.gg-world #content > .inner.gw-paper{padding:26px 20px!important;margin:16px 8px 40px!important}}
 html.gg-world .hgroup .category,html.gg-world .hgroup .category a{display:inline-block;color:#06141e!important;background:var(--gw-acc);padding:2px 8px;font:12px/1.5 Galmuri11,sans-serif;border:0!important;text-decoration:none!important}
 html.gg-world .hgroup h1{color:#102038!important}
 html.gg-world .tt_box_namecard{background:#f1e8d2!important;box-shadow:inset 0 0 0 2px #d8c49a}
@@ -242,6 +242,7 @@ function hud(){const h=document.getElementById('header');if(!h||h.querySelector(
  d.innerHTML=`<b>${T.name}</b><b>기록 ${n.replace(/[()]/g,'')||0}</b><b>중생대</b>`;h.appendChild(d)}
 function tidy(){
  document.querySelectorAll('.cover-list h2,.cover-gallery h2').forEach(h=>{const m=h.textContent.trim().match(/^(리스트|갤러리) 예시/);if(m)h.textContent=COVER_TITLES[m[1]]});
+ document.querySelectorAll('#content > .inner').forEach(i=>{if(i.querySelector('.hgroup,#article-view,.post-item,article,li')||i.textContent.trim().length>40)i.classList.add('gw-paper')});
  document.querySelectorAll('.cover-slider .btn.view').forEach(b=>{if(b.textContent.trim()==='더보기')b.textContent='▶ 퀘스트 로그 열기'});
 }
 function boot(){
