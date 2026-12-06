@@ -407,7 +407,7 @@ function delEntry(e){const d=GG.store.dialog(`<h3>이 일지를 지울까요?</h
 $('#newBtn').addEventListener('click',()=>{if(!OWN())return;const t=t0();calM=new Date(t.getFullYear(),t.getMonth(),1);renderList();openDay(t,$('#newBtn'),'edit')});
 const plain=()=>fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
 const loadJ=()=>OWN()?GG.store.load('JOURNAL.md').catch(plain):plain();
-if(window.GG&&GG.store&&!framed){const nav=document.querySelector('nav.nav');if(nav)nav.insertBefore(GG.store.button(),nav.querySelector('.ggp-me'));GG.store.onChange(()=>loadJ().then(md=>{src=md;data=parse(md);render()}))}
+if(window.GG&&GG.store&&!framed){const nav=document.querySelector('nav.nav');if(nav){const me=nav.querySelector('.ggp-me');nav.insertBefore(GG.store.button(),me);if(GG.store.undoButton)nav.insertBefore(GG.store.undoButton(),me)}if(GG.store.onRestore)GG.store.onRestore('JOURNAL.md',t=>{src=t;data=parse(t);render()});GG.store.onChange(()=>loadJ().then(md=>{src=md;data=parse(md);render()}))}
 loadJ().then(md=>{src=md;data=parse(md);render()})
  .catch(()=>{$('#jcal').innerHTML='<p class="none">JOURNAL.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 }

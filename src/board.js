@@ -213,7 +213,7 @@ fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(md=>{const
 $('#goals').addEventListener('click',goalToggle);$('#goals').addEventListener('click',goalAction);$('#goals').addEventListener('submit',goalAdd);
 const plainTodo=()=>fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
 function loadTodo(){return (OWN()?GG.store.load('TODO.md').catch(plainTodo):plainTodo())}
-if(window.GG&&GG.store&&!framedQ){const nav=document.querySelector('nav.nav');if(nav)nav.insertBefore(GG.store.button(),nav.querySelector('.ggp-me'));GG.store.onChange(()=>loadTodo().then(md=>{src=md;state=parse(md);render();refreshDay()}))}
+if(window.GG&&GG.store&&!framedQ){const nav=document.querySelector('nav.nav');if(nav){const me=nav.querySelector('.ggp-me');nav.insertBefore(GG.store.button(),me);if(GG.store.undoButton)nav.insertBefore(GG.store.undoButton(),me)}if(GG.store.onRestore)GG.store.onRestore('TODO.md',t=>{src=t;state=parse(t);render();refreshDay()});GG.store.onChange(()=>loadTodo().then(md=>{src=md;state=parse(md);render();refreshDay()}))}
 loadTodo().then(md=>{
  src=md;state=parse(md);const M=months(),t=t0();week=Math.max(0,M.findIndex(m=>t.getFullYear()===m.getFullYear()&&t.getMonth()===m.getMonth()));render();
 }).catch(()=>{$('#goals').innerHTML='<p class="none">TODO.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
