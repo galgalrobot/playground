@@ -40,8 +40,39 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;color:var(--sand);t
 .eras button[aria-pressed=true]{background:var(--acc);color:#14202a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .eras button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 .eras .hint{font-size:13px;color:var(--mute)}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px;padding-bottom:28px;max-width:1340px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-bottom:12px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec{max-width:1340px;margin:0 auto;padding-top:20px;padding-bottom:8px}
+.sech{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
+.hint{font-size:13px;color:var(--mute)}
+.wknav{display:flex;align-items:center;gap:8px}
+.wknav b{font-size:17px;min-width:11em;text-align:center;white-space:nowrap}
+.wknav button,.chips button{background:var(--panel2);border:0;box-shadow:inset 0 0 0 2px var(--line);min-width:44px;min-height:44px;cursor:pointer;font-size:20px}
+.wknav button:disabled{opacity:.35;cursor:default}
+.chips{display:flex;gap:6px;padding-bottom:6px;margin-bottom:12px}
+.chips button{flex:none;font-size:14px;padding:0 12px;white-space:nowrap}
+.chips button span{color:var(--mute);font-size:13px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#14202a;box-shadow:none}
+.chips button[aria-pressed=true] span{color:#14202a}
+.wknav button:focus-visible,.chips button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.cal{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:760px){.cal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.cal{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.day{background:var(--panel);padding:10px 12px;min-height:120px;box-shadow:inset 0 0 0 2px rgba(43,106,128,.6)}
+.day.today{box-shadow:inset 0 0 0 3px var(--acc)}
+.day.off{opacity:.45}
+.day h3{margin:0 0 6px;font-size:14px;font-weight:400;color:var(--mute)}
+.day h3 b{font-size:18px;color:var(--ink);margin-right:2px}
+.day li{padding:6px 0}
+.day .tx{font-size:14px}
+.day em{font-style:normal;display:block;width:fit-content;font-size:12px;line-height:1.5;padding:0 6px;margin-bottom:3px;background:var(--c);color:#14202a}
+.none{margin:0;font-size:13px;color:var(--mute)}
+.grp{font-size:20px;font-weight:400;font-family:Galmuri14,Galmuri11,sans-serif;margin:18px 0 10px;color:var(--ink)}
+.grp span{font-size:14px;color:var(--mute);margin-left:6px}
+#goals .grid{padding:0;max-width:none}
+.card h4{font-size:20px;line-height:1.2;margin:0;font-family:Galmuri14,Galmuri11,sans-serif;font-weight:400}
+.ico{box-shadow:inset 0 0 0 2px var(--c,var(--line))}
 @media(min-width:1120px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{background:var(--panel);padding:16px 16px 12px}
 .card header{display:flex;gap:10px;align-items:center}
@@ -67,12 +98,13 @@ li:last-child{border-bottom:0}
 <header class="band top">
   <div>
     <h1 id="title">galgalrobot의 공룡시대</h1>
-    <p>공부하고 정리할 퀘스트 목록이에요. 체크할수록 바다가 트라이아스기에서 쥐라기, 백악기로 흘러가요.</p>
+    <p>12월 21일부터 날짜별로 공부하고, 겨울방학 목표를 하나씩 깨는 기록이에요. 체크할수록 바다가 트라이아스기에서 쥐라기, 백악기로 흘러가요.</p>
   </div>
   <div class="stats">
-    <div class="st px"><b id="sDone">0/0</b><span>완료한 할 일</span></div>
+    <div class="st px"><b id="sDone">0/0</b><span>완료한 목표</span></div>
     <div class="st px"><b id="sPct">0%</b><span>전체 진행도</span></div>
-    <div class="st px"><b id="sDay">D-0</b><span>개강까지</span></div>
+    <div class="st px"><b id="sWeek">0/0</b><span>이 주 할 일</span></div>
+    <div class="st px"><b id="sDay">D-0</b><span id="sDayL">개강까지</span></div>
   </div>
 </header>
 <div class="stage">
@@ -88,71 +120,16 @@ li:last-child{border-bottom:0}
   </div>
   <span class="hint">40%에 쥐라기, 75%에 백악기로 넘어가요</span>
 </nav>
-<main class="band grid" id="grid"></main>
-<footer class="band foot">할 일 목록은 저장소의 TODO.md에서 관리해요. 픽셀아트는 코드로 직접 그렸어요.</footer>
-<script type="text/markdown" id="fallback">
-# galgalrobot의 공룡시대
-
-개강: 2027-03-02
-
-> 이 파일만 고치면 사이트에 그대로 반영돼요. `- [ ]`는 할 일, `- [x]`는 완료예요.
-> 제목 줄은 `## 이름 · 동물` 형식이에요. 동물: 익룡, 암모나이트, 모사사우루스, 수장룡, 어룡, 앵무조개, 용각류, 초기 공룡
-
-## 클라우드 · 익룡
-- [ ] AWS 기본 서비스 정리 (EC2·S3·RDS·IAM)
-- [ ] VPC·서브넷·라우팅 테이블 직접 구성
-- [ ] 스프링 앱을 EC2 + RDS로 배포
-- [ ] 도커 이미지 만들어 ECR에 올리기
-- [ ] GitHub Actions로 배포 자동화
-- [ ] AWS SAA 자격증 응시 날짜 잡기
-
-## 네트워크 · 암모나이트
-- [x] OSI 7계층과 TCP/IP 4계층 비교
-- [x] TCP 3-way · 4-way handshake 정리
-- [ ] HTTP/1.1 · 2 · 3 차이
-- [ ] DNS 질의 과정과 CDN
-- [ ] 로드밸런서와 리버스 프록시
-- [ ] HTTPS와 TLS 핸드셰이크
-
-## 코딩테스트 · 모사사우루스
-- [x] 백준 하루 2문제 루틴 만들기
-- [ ] BFS·DFS 유형 20문제
-- [ ] DP 유형 20문제
-- [ ] 그리디·이분탐색 15문제
-- [ ] 프로그래머스 고득점 Kit 완주
-- [ ] 주 1회 실전 모의 코테 (3시간)
-
-## 스프링부트 · 수장룡
-- [x] IoC·DI와 빈 생명주기
-- [ ] JPA 엔티티 매핑과 연관관계
-- [ ] N+1 문제와 fetch join
-- [ ] REST API 설계와 전역 예외 처리
-- [ ] Spring Security + JWT 로그인
-- [ ] JUnit5 · MockMvc 테스트
-
-## 프론트엔드 · 어룡
-- [ ] JS 비동기 (Promise · async/await)
-- [ ] React 훅 정리
-- [ ] TypeScript 기초 문법
-- [ ] React Query로 서버 상태 관리
-- [ ] Next.js 미니 프로젝트 완성
-
-## 프로젝트 정리 · 앵무조개
-- [ ] 스마트워킹투어 아키텍처 개선 회고
-- [ ] 졸업 프로젝트 README·구조도 정리
-- [ ] GitHub 프로필 README 갱신
-- [ ] 프로젝트별 트러블슈팅 기록 모으기
-- [ ] 포트폴리오 페이지 정리
-
-## 블로그 정비 · 용각류
-- [x] 카테고리 체계 다시 짜기
-- [ ] 픽셀아트 헤더 이미지 적용
-- [ ] 기존 글 태그·썸네일 정리
-- [ ] 공부한 내용 주 2회 포스팅
-
-## 공룡 시대 메모 · 초기 공룡
-- [ ] 이번 시즌 회고 글 한 편 쓰기
-</script>
+<section class="band sec" id="calBand" aria-labelledby="calH">
+  <div class="sech"><h2 id="calH">캘린더</h2><div class="wknav"><button id="wkPrev" aria-label="이전 주">‹</button><b id="wkLabel">1주차</b><button id="wkNext" aria-label="다음 주">›</button></div></div>
+  <div class="scroll chips" id="wkChips"></div>
+  <div class="cal" id="cal"></div>
+</section>
+<section class="band sec" aria-labelledby="goalH">
+  <div class="sech"><h2 id="goalH">겨울방학 목표</h2><span class="hint">진행도가 바다의 시대를 바꿔요</span></div>
+  <div id="goals"></div>
+</section>
+<footer class="band foot">목표와 캘린더는 저장소의 <a href="https://github.com/galgalrobot/playground/blob/main/TODO.md">TODO.md</a>에서 관리해요. 픽셀아트는 코드로 직접 그렸어요.</footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -262,55 +239,91 @@ let last=0;function loop(ts){if(!still.matches&&ts-last>83){last=ts;tick++;draw(
 const ro=new ResizeObserver(size);ro.observe(cv);
 
 
+
 /* ---------- quest board: reads TODO.md ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BYNAME=Object.fromEntries(Object.entries(ICONS).map(([k,v])=>[v,k]));
-let state={title:'',end:new Date(2027,2,2),quests:[]};
+const CAT=['#ff8a4c','#6fdca8','#7ab8ff','#ffd36b','#ff7aa6','#b59cff','#5fd3e0','#c8e07a'];
+const DAY='일월화수목금토';
+const pad=d=>d.getMonth()+1+'/'+d.getDate();
+const ymd=s=>{const m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
 function parse(md){
- const out={title:'',end:new Date(2027,2,2),quests:[]};let q=null;
+ const out={title:'',start:new Date(2026,11,21),end:new Date(2027,2,2),groups:[],quests:[],days:{}};
+ let sec='goals',grp=null,q=null,day=null,first=true;
  md.split(/\r?\n/).forEach(line=>{
   let m;
-  if((m=line.match(/^#\s+(.+)/)))out.title=m[1].trim();
-  else if((m=line.match(/개강\s*[:：]\s*(\d{4})-(\d{1,2})-(\d{1,2})/)))out.end=new Date(+m[1],+m[2]-1,+m[3]);
-  else if((m=line.match(/^##\s+(.+)/))){const parts=m[1].split(/\s*[·|]\s*/);const name=parts[0].trim(),an=(parts[1]||'').trim();q={name,icon:BYNAME[an]||ICONS[an]&&an||'ammo',tasks:[]};out.quests.push(q)}
-  else if(q&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/)))q.tasks.push({t:m[2].trim(),done:m[1]!==' '});
+  if((m=line.match(/^#\s+(.+)/))){const t=m[1].trim();if(first){out.title=t;first=false}else sec=/캘린더|calendar/i.test(t)?'cal':'goals';q=null;day=null;return}
+  if((m=line.match(/^개강\s*[:：]\s*(.+)/))){out.end=ymd(m[1])||out.end;return}
+  if((m=line.match(/^시작\s*[:：]\s*(.+)/))){out.start=ymd(m[1])||out.start;return}
+  if(sec==='goals'){
+   if((m=line.match(/^##\s+(.+)/))&&!line.startsWith('###')){grp={name:m[1].trim(),quests:[]};out.groups.push(grp);q=null}
+   else if((m=line.match(/^###\s+(.+)/))){const p=m[1].split(/\s*[·|]\s*/),an=(p[1]||'').trim();
+    if(!grp){grp={name:'목표',quests:[]};out.groups.push(grp)}
+    q={name:p[0].trim(),icon:BYNAME[an]||(ICONS[an]&&an)||'ammo',tasks:[],c:CAT[out.quests.length%CAT.length]};grp.quests.push(q);out.quests.push(q)}
+   else if(q&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/)))q.tasks.push({t:m[2].trim(),done:m[1]!==' '});
+  }else{
+   if((m=line.match(/^###\s+(\d{1,2})\/(\d{1,2})/))){let y=out.start.getFullYear();if(+m[1]-1<out.start.getMonth())y++;day=pad(new Date(y,+m[1]-1,+m[2]));out.days[day]=out.days[day]||[]}
+   else if(day&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/))){const t=m[2].trim(),k=t.match(/^([^:：]{1,20})[:：]\s*(.+)/);out.days[day].push({cat:k?k[1].trim():'',t:k?k[2]:t,done:m[1]!==' '})}
+  }
  });
  return out;
 }
+let state=parse(''),auto=true,week=0;
 const eraOf=p=>p>=.75?'cre':p>=.4?'jur':'tri';
 function totals(){let d=0,n=0;state.quests.forEach(q=>q.tasks.forEach(t=>{n++;if(t.done)d++}));return{d,n,p:n?d/n:0}}
+const t0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const addD=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
+function weeks(){const s=addD(state.start,-((state.start.getDay()+6)%7)),out=[];for(let w=s;w<state.end;w=addD(w,7))out.push(w);return out}
+function catColor(c){const q=state.quests.find(q=>q.name===c)||state.quests.find(q=>c&&(q.name.startsWith(c)||c.startsWith(q.name)));return q?q.c:'#8fa9b3'}
 function iconCanvas(k){
  let b;if(k==='ammo'||k==='nauti'){b=new Buf(13,11);ammo(b,6,5,4,AMMO[0],true,k==='nauti')}
  else{const sk=k==='ptero'?'pA':k;b=new Buf(sw(sk)+2,SP[sk].rows.length+2);sprite(b,sk,1,1+(SP[sk].a||0),false)}
  return b}
-function render(){
- if(state.title)$('#title').textContent=state.title;
- $('#grid').innerHTML=state.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
-  return `<article class="card px"><header><canvas class="ico" data-i="${q.icon}"></canvas><div><h2>${esc(q.name)}</h2><small>${ICONS[q.icon]} · ${d}/${n}</small></div></header>
-  <div class="cells" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
-  <ul>${q.tasks.map(t=>`<li class="${t.done?'done':''}"><i class="box" aria-label="${t.done?'완료':'진행 전'}"></i><span class="tx">${esc(t.t)}</span></li>`).join('')}</ul></article>`}).join('');
- $('#grid').querySelectorAll('.ico').forEach(c=>{const b=iconCanvas(c.dataset.i);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)});
- stats();
+function paintIcons(root){root.querySelectorAll('canvas.ico').forEach(c=>{const b=iconCanvas(c.dataset.i);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)})}
+function renderCal(){
+ const W=weeks();week=Math.max(0,Math.min(week,W.length-1));const ws=W[week],today=t0();
+ $('#wkLabel').textContent=`${week+1}주차 · ${pad(ws)} ~ ${pad(addD(ws,6))}`;
+ $('#wkPrev').disabled=week===0;$('#wkNext').disabled=week===W.length-1;
+ $('#wkChips').innerHTML=W.map((w,i)=>`<button data-w="${i}" aria-pressed="${i===week}">${i+1}주 <span>${pad(w)}</span></button>`).join('');
+ let wd=0,wn=0;
+ $('#cal').innerHTML=Array.from({length:7},(_,i)=>{const d=addD(ws,i),k=pad(d),items=state.days[k]||[],out=d<state.start||d>=state.end,isT=+d===+today;
+  items.forEach(t=>{wn++;if(t.done)wd++});
+  return `<section class="day${isT?' today':''}${out?' off':''}"><h3><b>${k}</b> ${DAY[d.getDay()]}${isT?' · 오늘':''}</h3>${items.length?`<ul>${items.map(t=>`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${t.cat?`<em style="--c:${catColor(t.cat)}">${esc(t.cat)}</em>`:''}${esc(t.t)}</span></li>`).join('')}</ul>`:`<p class="none">${out?'방학 밖':'비어 있음'}</p>`}</section>`}).join('');
+ $('#sWeek').textContent=wn?wd+'/'+wn:'0/0';
+ const on=$('#wkChips [aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-let auto=true;
+function renderGoals(){
+ $('#goals').innerHTML=state.groups.map(g=>{const all=g.quests.flatMap(q=>q.tasks),d=all.filter(t=>t.done).length;
+  return `<h3 class="grp">${esc(g.name)} <span>${d}/${all.length}</span></h3><div class="grid">${g.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
+  return `<article class="card px"><header><canvas class="ico" data-i="${q.icon}" style="--c:${q.c}"></canvas><div><h4>${esc(q.name)}</h4><small>${ICONS[q.icon]} · ${d}/${n}</small></div></header>
+  <div class="cells" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
+  <ul>${q.tasks.map(t=>`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${esc(t.t)}</span></li>`).join('')}</ul></article>`}).join('')}</div>`}).join('');
+ paintIcons($('#goals'));
+}
 function stats(){
  const{d,n,p}=totals(),pct=Math.round(p*100);$('#sDone').textContent=d+'/'+n;$('#sPct').textContent=pct+'%';
- const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),days=Math.round((state.end-t0)/864e5);
- $('#sDay').textContent=days>0?'D-'+days:'개강!';
+ const t=t0(),ds=Math.round((state.start-t)/864e5),de=Math.round((state.end-t)/864e5);
+ $('#sDay').textContent=ds>0?'D-'+ds:de>0?'D-'+de:'개강!';$('#sDayL').textContent=ds>0?'방학 계획 시작까지':'개강까지';
  const target=auto?eraOf(p):shown,E=ERAS[target];
  if(target!==shown){shown=target;if(bw){build();spawn();draw()}}
  document.body.dataset.era=shown;
  $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs;$('#xpBar').style.width=pct+'%';
  const nx=p<.4?['쥐라기',.4]:p<.75?['백악기',.75]:null;
- $('#eNext').textContent=nx?`${nx[0]}까지 할 일 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 클리어!';
+ $('#eNext').textContent=nx?`${nx[0]}까지 목표 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
 }
+function render(){if(state.title){$('#title').textContent=state.title;document.title=state.title}renderCal();renderGoals();stats()}
+function goWeek(i){week=i;renderCal()}
+$('#wkPrev').addEventListener('click',()=>goWeek(week-1));
+$('#wkNext').addEventListener('click',()=>goWeek(week+1));
+$('#wkChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goWeek(+b.dataset.w)});
+$('#calBand').addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowLeft'&&week>0)goWeek(week-1);if(e.key==='ArrowRight')goWeek(week+1)});
 document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;auto=v==='auto';if(!auto&&v!==shown){shown=v;if(bw){build();spawn();draw()}}
  document.querySelectorAll('.eras button').forEach(o=>o.setAttribute('aria-pressed',o===b));stats()}));
 
-state=parse(document.getElementById('fallback').textContent);
-shown=eraOf(totals().p);document.body.dataset.era=shown;
-render();size();requestAnimationFrame(loop);
-fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(md=>{const s=parse(md);if(s.quests.length){state=s;render()}}).catch(()=>{});
+shown='tri';document.body.dataset.era=shown;size();requestAnimationFrame(loop);
+fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(md=>{
+ state=parse(md);const W=weeks(),t=t0();week=Math.max(0,W.findIndex(w=>t>=w&&t<addD(w,7)));render();
+}).catch(()=>{$('#goals').innerHTML='<p class="none">TODO.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 
 }
 </script>
