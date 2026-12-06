@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>겨울방학 퀘스트 로그</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+/* 할 일은 TODO.md에서 고쳐요. 이 파일은 화면만 그려요.
+   시대: 진행도 40% 쥐라기, 75% 백악기. 색은 body[data-era]의 --acc로 바뀌어요. */
+:root{color-scheme:dark;--bg:#0b2232;--deep:#06141e;--panel:#113447;--panel2:#0e2b3c;--line:#2b6a80;--ink:#eef7f2;--mute:#a3c7cf;--sand:#f2da9c;--acc:#ff8a4c}
+body[data-era=jur]{--acc:#6fdca8}
+body[data-era=cre]{--acc:#ff7aa6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Galmuri11,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+h1,h2,b{font-family:Galmuri14,Galmuri11,sans-serif;font-weight:400}
+button{font:inherit;color:inherit}
+a{color:var(--sand)}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:20px;max-width:1340px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;color:var(--sand);text-wrap:balance}
+.top p{margin:8px 0 0;color:var(--mute);max-width:46ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.st{background:var(--panel);padding:10px 16px;min-width:108px}
+.st b{display:block;font-size:24px;line-height:1.2;color:var(--acc);white-space:nowrap}
+.st span{font-size:13px;color:var(--mute)}
+.px{clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));box-shadow:inset 0 3px 0 rgba(255,255,255,.07),inset 0 -4px 0 rgba(0,0,0,.28),inset 0 0 0 3px var(--line)}
+.stage{position:relative;border-top:4px solid var(--deep);border-bottom:4px solid var(--deep)}
+.scene{position:relative;height:clamp(250px,36vw,430px);background:#0e3047}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.hud{position:absolute;left:max(5vw,16px);top:18px;width:min(300px,40%);background:rgba(8,24,36,.88);padding:14px 16px 12px}
+.hud b{display:block;font-size:22px;color:var(--acc);line-height:1.2}
+.hud span,.hud small{display:block;font-size:13px;color:var(--mute)}
+.xp{height:14px;background:var(--deep);margin:10px 0 6px;box-shadow:inset 0 0 0 2px var(--line);padding:3px}
+.xp i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--acc) 0 8px,transparent 8px 10px);transition:width .4s steps(8)}
+.eras{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:8px;max-width:1340px;margin:0 auto}
+.seg-btns{display:flex;flex-wrap:wrap;gap:6px}
+.eras button{background:var(--panel2);border:0;padding:0 14px;min-height:44px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line);font-size:15px}
+.eras button[aria-pressed=true]{background:var(--acc);color:#14202a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.eras button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.eras .hint{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px;padding-bottom:28px;max-width:1340px;margin:0 auto}
+@media(min-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1120px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--panel);padding:16px 16px 12px}
+.card header{display:flex;gap:10px;align-items:center}
+.ico{width:64px;height:38px;object-fit:contain;image-rendering:pixelated;flex:none;background:var(--panel2);padding:3px}
+.card h2{font-size:20px;line-height:1.2;margin:0}
+.card header small{font-size:13px;color:var(--mute)}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:12px 0 6px}
+.cells i{height:10px;background:var(--deep)}
+.cells i.on{background:var(--acc)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:2px dashed rgba(163,199,207,.16)}
+li:last-child{border-bottom:0}
+.box{flex:none;width:18px;height:18px;margin-top:2px;background:var(--deep);box-shadow:inset 0 0 0 3px var(--line);position:relative}
+.done .box{background:var(--acc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.done .box::after{content:"";position:absolute;inset:4px;background:#14202a;clip-path:polygon(0 50%,25% 50%,25% 75%,50% 75%,50% 25%,75% 25%,75% 0,100% 0,100% 25%,75% 25%,75% 50%,50% 50%,50% 100%,25% 100%,25% 75%,0 75%)}
+.tx{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.done .tx{color:var(--mute);text-decoration:line-through;text-decoration-thickness:2px}
+.foot{padding-top:18px;padding-bottom:36px;font-size:13px;color:var(--mute);max-width:1340px;margin:0 auto;border-top:2px dashed rgba(163,199,207,.16)}
+@media(max-width:600px){.hud{position:static;width:auto;margin:0;clip-path:none;box-shadow:none;background:var(--deep);padding:12px 16px}.st{min-width:0;flex:1}.stats{width:100%}}
+</style>
+</head>
+<body data-era="tri">
+<header class="band top">
+  <div>
+    <h1 id="title">겨울방학 퀘스트 로그</h1>
+    <p>방학 동안 깰 퀘스트 목록이에요. 체크할수록 바다가 트라이아스기에서 쥐라기, 백악기로 흘러가요.</p>
+  </div>
+  <div class="stats">
+    <div class="st px"><b id="sDone">0/0</b><span>완료한 할 일</span></div>
+    <div class="st px"><b id="sPct">0%</b><span>전체 진행도</span></div>
+    <div class="st px"><b id="sDay">D-0</b><span>개강까지</span></div>
+  </div>
+</header>
+<div class="stage">
+  <div class="scene"><canvas id="sea" aria-label="중생대 바다 픽셀아트: 익룡, 해양 파충류, 암모나이트, 앵무조개, 해안의 공룡"></canvas></div>
+  <div class="hud px" aria-live="polite"><b id="eName">트라이아스기</b><span id="eYears"></span><div class="xp"><i id="xpBar"></i></div><small id="eNext"></small></div>
+</div>
+<nav class="band eras" aria-label="시대 보기">
+  <div class="seg-btns">
+    <button data-v="auto" aria-pressed="true">진행도 따라가기</button>
+    <button data-v="tri" aria-pressed="false">트라이아스기</button>
+    <button data-v="jur" aria-pressed="false">쥐라기</button>
+    <button data-v="cre" aria-pressed="false">백악기</button>
+  </div>
+  <span class="hint">40%에 쥐라기, 75%에 백악기로 넘어가요</span>
+</nav>
+<main class="band grid" id="grid"></main>
+<footer class="band foot">할 일 목록은 저장소의 TODO.md에서 관리해요. 픽셀아트는 코드로 직접 그렸어요.</footer>
+<script type="text/markdown" id="fallback">
+# 겨울방학 퀘스트 로그
+
+개강: 2027-03-02
+
+> 이 파일만 고치면 사이트에 그대로 반영돼요. `- [ ]`는 할 일, `- [x]`는 완료예요.
+> 제목 줄은 `## 이름 · 동물` 형식이에요. 동물: 익룡, 암모나이트, 모사사우루스, 수장룡, 어룡, 앵무조개, 용각류, 초기 공룡
+
+## 클라우드 · 익룡
+- [ ] AWS 기본 서비스 정리 (EC2·S3·RDS·IAM)
+- [ ] VPC·서브넷·라우팅 테이블 직접 구성
+- [ ] 스프링 앱을 EC2 + RDS로 배포
+- [ ] 도커 이미지 만들어 ECR에 올리기
+- [ ] GitHub Actions로 배포 자동화
+- [ ] AWS SAA 자격증 응시 날짜 잡기
+
+## 네트워크 · 암모나이트
+- [x] OSI 7계층과 TCP/IP 4계층 비교
+- [x] TCP 3-way · 4-way handshake 정리
+- [ ] HTTP/1.1 · 2 · 3 차이
+- [ ] DNS 질의 과정과 CDN
+- [ ] 로드밸런서와 리버스 프록시
+- [ ] HTTPS와 TLS 핸드셰이크
+
+## 코딩테스트 · 모사사우루스
+- [x] 백준 하루 2문제 루틴 만들기
+- [ ] BFS·DFS 유형 20문제
+- [ ] DP 유형 20문제
+- [ ] 그리디·이분탐색 15문제
+- [ ] 프로그래머스 고득점 Kit 완주
+- [ ] 주 1회 실전 모의 코테 (3시간)
+
+## 스프링부트 · 수장룡
+- [x] IoC·DI와 빈 생명주기
+- [ ] JPA 엔티티 매핑과 연관관계
+- [ ] N+1 문제와 fetch join
+- [ ] REST API 설계와 전역 예외 처리
+- [ ] Spring Security + JWT 로그인
+- [ ] JUnit5 · MockMvc 테스트
+
+## 프론트엔드 · 어룡
+- [ ] JS 비동기 (Promise · async/await)
+- [ ] React 훅 정리
+- [ ] TypeScript 기초 문법
+- [ ] React Query로 서버 상태 관리
+- [ ] Next.js 미니 프로젝트 완성
+
+## 프로젝트 정리 · 앵무조개
+- [ ] 스마트워킹투어 아키텍처 개선 회고
+- [ ] 졸업 프로젝트 README·구조도 정리
+- [ ] GitHub 프로필 README 갱신
+- [ ] 프로젝트별 트러블슈팅 기록 모으기
+- [ ] 포트폴리오 페이지 정리
+
+## 블로그 정비 · 용각류
+- [x] 카테고리 체계 다시 짜기
+- [ ] 픽셀아트 헤더 이미지 적용
+- [ ] 기존 글 태그·썸네일 정리
+- [ ] 공부한 내용 주 2회 포스팅
+
+## 공룡 시대 메모 · 초기 공룡
+- [ ] 방학 끝나면 회고 글 한 편 쓰기
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const ERAS={
+ tri:{name:'트라이아스기',yrs:'약 2억 5200만 ~ 2억 100만 년 전',sky:['#552848','#93384c','#d4553e','#f08a46','#ffc66c'],sun:'#fff0a8',sunX:.36,sunY:.4,sunR:.1,cloud:'#ffb07a',far:'#a9524a',land:'#93452c',grass:'#cf9a48',water:['#3aa3a8','#23788e','#164f6c','#0c2f48'],sand:['#c4945a','#9a7042'],plant:'#7ea84a',rep:[['ichthy',2],['plesio',1]],ammo:6,nauti:1,ptero:1,shore:'dino',dpal:'dino'},
+ jur:{name:'쥐라기',yrs:'약 2억 100만 ~ 1억 4500만 년 전',sky:['#1d5a98','#3a86c4','#6db4de','#a8dcea','#e2f5ee'],sun:'#fffbe0',sunX:.32,sunY:.3,sunR:.09,cloud:'#ffffff',far:'#5e98a0',land:'#3d7a3c',grass:'#8fd05a',water:['#2bb5b0','#1a8496','#11587a','#0a3150'],sand:['#d6b878','#a88a54'],plant:'#4fae6a',rep:[['plesio',1],['ichthy',2]],ammo:4,nauti:2,ptero:2,shore:'sauro',dpal:'sauro'},
+ cre:{name:'백악기',yrs:'약 1억 4500만 ~ 6600만 년 전',sky:['#2a2150','#5a3878','#a14f7e','#e2717a','#ffae6e'],sun:'#ffd27a',sunX:.38,sunY:.92,sunR:.15,cloud:'#f09aa0',far:'#493868',land:'#3b5638',grass:'#7caa52',water:['#3d86a8','#286088','#1a3f66','#0e2444'],sand:['#bfa070','#8a7050'],plant:'#5aa078',rep:[['mosa',1],['plesio',1]],ammo:4,nauti:1,ptero:3,shore:'sauro',dpal:'sauro2',volcano:1}
+};
+const SP={
+ plesio:{rows:["                        ###  ","                       ##e###","                      ###    ","                     ##      ","                    ##       ","     #########     ##        ","  ##################         ","###################          ","  #oooooooooooooo#           ","    ff       ff              ","   ff       ff               "],pal:['#3f7f86','#74b8ac','#24505c','#cfe4c4','#2d6670']},
+ ichthy:{rows:["##            ##          "," ##          ####         ","  ##  ################    ","   ##################e##  ","   ###oooooooooooooo######","  ##    ff       oo       "," ##     f                 ","##                        "],pal:['#5a80aa','#94bcdc','#344f75','#e2ecf4','#3e5f8a']},
+ mosa:{rows:["                    ########          ","              ##################e#    ","##     ############################## "," #####################################","##     ##oooooooooooooooooooo###o#o#o ","         ff          ff               ","        fff         fff               "],pal:['#4f6e4a','#86a86e','#2b4230','#ddd6a8','#3a5838']},
+ pA:{rows:["#             #   ","##           ##   "," ##         ##    ","  ###     ###c    ","    ########c     ","      #####e######","       #          "],pal:['#b0623e','#e2965c','#6e3824','#f0e0c0','#8a4a30','#f0c24a'],a:5},
+ pB:{rows:["           c      ","          c       ","      #####e######","    #########     ","  ###     ###     "," ##         ##    ","##           ##   ","#             #   "],pal:['#b0623e','#e2965c','#6e3824','#f0e0c0','#8a4a30','#f0c24a'],a:2},
+ sauro:{rows:["                          ### ","                         ##e##","                        ##    ","                       ##     ","                      ##      ","                     ##       ","            ######  ##        ","         #############        ","       ###############        ","     ################         ","   ###ooooooooooo###          "," ###    ##     ##             ","##      ##     ##             ","        ##     ##             ","       ###    ###             "],pal:['#8a6a4a','#bc965e','#56402c','#d8c49a','#6a5038']},
+ dino:{rows:["             ####  ","            ##e####","            ###    ","           ##      ","    ##########     ","###########oo#     ","      ######  #    ","       #  #        ","       #  #        ","      ##  ##       "],pal:['#5f7a44','#92b05a','#3a4f2a','#d8d8a0','#4a6036']}
+};
+SP.sauro2={rows:SP.sauro.rows,pal:['#6a6a8a','#9a98b8','#403e5a','#d0c8d8','#54546e']};
+const ICONS={ptero:'익룡',ammo:'암모나이트',mosa:'모사사우루스',plesio:'수장룡',ichthy:'어룡',nauti:'앵무조개',sauro:'용각류',dino:'초기 공룡'};
+const AMMO=[['#f0d49a','#c08a4a'],['#eaa87c','#b0603a'],['#d8c4e2','#9a7ab0'],['#cfe0b0','#8aa060']];
+/* ---------- pixel renderer ---------- */
+const CC={};
+function u32(h){if(CC[h])return CC[h];const n=parseInt(h.slice(1),16);return CC[h]=((255<<24)|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0}
+function mix(a,b,t){const k=a+b+t;if(CC[k])return CC[k];const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16);const ch=s=>Math.round(((p>>s)&255)*(1-t)+((q>>s)&255)*t);return CC[k]='#'+((1<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0)).toString(16).slice(1)}
+function Buf(w,h){this.w=w;this.h=h;this.d=new Uint32Array(w*h)}
+function px(b,x,y,c){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=b.w||y>=b.h)return;b.d[y*b.w+x]=u32(c)}
+function rect(b,x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(b,x+i,y+j,c)}
+const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function grad(b,y0,y1,cols,ray){const n=cols.length;for(let y=y0;y<y1;y++){const t=(y-y0)/Math.max(1,y1-y0-1)*(n-1);const i=Math.min(Math.floor(t),n-2),f=t-i;for(let x=0;x<b.w;x++){let c=f>(BY[(y&3)*4+(x&3)]+.5)/16?cols[i+1]:cols[i];if(ray&&(((x+(y-y0)*.6)%46+46)%46)<7&&y-y0<(y1-y0)*.7)c=mix(c,'#ffffff',.1);px(b,x,y,c)}}}
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+function sprite(b,k,x,y,flip){const s=SP[k],R=s.rows,w=Math.max(...R.map(r=>r.length)),P=s.pal;y-=s.a||0;
+ const at=(r,c)=>r>=0&&r<R.length&&c>=0&&R[r][c]&&R[r][c]!==' ';
+ for(let r=0;r<R.length;r++)for(let c=0;c<R[r].length;c++){const ch=R[r][c];if(ch===' ')continue;let col;
+  if(ch==='#')col=!at(r-1,c)?P[1]:!at(r+1,c)?P[2]:P[0];else if(ch==='o')col=P[3];else if(ch==='f')col=P[4];else if(ch==='c')col=P[5]||P[1];else col='#0b1620';
+  px(b,x+(flip?w-1-c:c),y+r,col)}}
+function sw(k){return Math.max(...SP[k].rows.map(r=>r.length))}
+function ammo(b,x,y,R,cols,flip,nauti){
+ for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const d=Math.hypot(dx,dy);if(d>R+.35)continue;const a=Math.atan2(dy,dx);let c;
+  if(nauti){c=d>R-.6?'#7a4a30':(dy<0&&Math.floor((a+4)*2.2)%2)?'#c4572e':'#f3e6cf';if(d<1)c='#5a3424'}
+  else{c=d>R-.6?mix(cols[1],'#000000',.35):(Math.floor(a*6/Math.PI+d*1.3)%2?cols[0]:cols[1]);if(d<.9)c=mix(cols[1],'#000000',.4)}
+  px(b,x+dx,y+dy,c)}
+ const s=flip?1:-1,e=x+s*(R+1);
+ if(nauti){px(b,e,y-1,'#7a4a30');px(b,e,y,'#7a4a30')}
+ for(let k=-1;k<=1;k++)for(let l=0;l<(k?2:3);l++)px(b,e+s*l+(nauti?s:0),y+k,'#f2c0a6')}
+function cloud(b,x,y,len,c){rect(b,x,y,len,2,c);rect(b,x+3,y-1,len-7,1,c);rect(b,x+len*.4,y-2,len*.3,1,c);rect(b,x+2,y+2,len-3,1,mix(c,'#000000',.12))}
+function tree(b,x,base,h,E){for(let i=0;i<h;i++){px(b,x,base-i,i%3?'#5a3a24':'#7a5232');px(b,x+1,base-i,'#4a2e1c')}
+ const t=base-h;[[-1,0],[1,0],[-1,-.6],[1,-.6],[-.5,-1],[.5,-1]].forEach(([dx,dy],j)=>{for(let k=1;k<7;k++)px(b,x+dx*k+(dx>0),t+dy*k*.6+k*k*.09,j%2?E.grass:E.plant)})}
+
+let bw=0,bh=0,bg=null,frame=null,img=null,mobs=[],weeds=[],tick=0,shown='tri';
+const cv=$('#sea'),ctx=cv.getContext('2d');
+function geo(){return{WL:Math.round(bh*.36),FY:Math.round(bh*.86)}}
+function build(){
+ const E=ERAS[shown],W=bw,H=bh,{WL,FY}=geo(),b=new Buf(W,H),r=rng(97);
+ grad(b,0,WL,E.sky);
+ for(let i=0;i<5;i++)cloud(b,Math.round(r()*W),Math.round(3+r()*WL*.5),Math.round(10+r()*22),E.cloud);
+ const sx=Math.round(W*E.sunX),sy=Math.round(WL*E.sunY),sr=Math.max(4,Math.round(H*E.sunR));
+ for(let dy=-sr;dy<=sr;dy++)for(let dx=-sr;dx<=sr;dx++){if(Math.hypot(dx,dy)>sr+.3)continue;if(dy>sr*.15&&(dy%3===0))continue;px(b,sx+dx,sy+dy,dy<-sr*.4?mix(E.sun,'#ffffff',.4):E.sun)}
+ for(let x=0;x<W;x++){const h=(Math.sin(x*.07+1)*.5+Math.sin(x*.023+3)*.9+1.6)*H*.03;const top=WL-Math.round(h);for(let y=top;y<WL;y++)px(b,x,y,y===top?mix(E.far,'#ffffff',.18):mix(E.far,E.sky[4],(y-top)/(h+1)*.35))}
+ if(E.volcano){const vx=Math.round(W*.58),vh=Math.round(H*.2);for(let j=0;j<vh;j++){const half=Math.round(3+j*.9);for(let i=-half;i<=half;i++)px(b,vx+i,WL-vh+j,i<-half*.3?'#5c3e62':'#3a2a50')}
+  rect(b,vx-3,WL-vh,7,1,'#ff9a3a');rect(b,vx-2,WL-vh-1,5,1,'#ffd27a');for(let j=1;j<6;j++)px(b,vx+(j%2),WL-vh+j*2,'#ff7a3a')}
+ grad(b,WL,FY,E.water,1);
+ rect(b,0,WL,W,1,mix(E.water[0],'#ffffff',.45));
+ for(let x=0;x<W;x++){const h=Math.round((Math.sin(x*.05)*.5+Math.sin(x*.13+2)*.3+1)*H*.06);for(let y=FY-h;y<FY;y++)px(b,x,y,mix(E.water[3],E.water[2],.35))}
+ const ix=Math.round(W*.72);
+ for(let y=WL;y<FY;y++){const x0=Math.round(ix-(y-WL)*.35);for(let x=x0;x<W;x++)px(b,x,y,x<x0+1?mix(E.water[1],'#ffffff',.12):(((x*3+y*5)%11)<1?mix(E.water[2],E.plant,.35):mix(E.water[3],E.water[2],.4)))}
+  for(let y=FY;y<H;y++)for(let x=0;x<W;x++){const t=(y-FY)/(H-FY);px(b,x,y,t>(BY[(y&3)*4+(x&3)]+.5)/16?E.sand[1]:E.sand[0])}
+ for(let i=0;i<W/6;i++)px(b,r()*W,FY+1+r()*(H-FY-1),mix(E.sand[1],'#000000',.25));
+ for(let i=0;i<W/40;i++){const x=Math.round(r()*W*.65),h=Math.round(5+r()*7);for(let j=0;j<h;j++)px(b,x+Math.round(Math.sin(j*.5)),FY-j,'#c9a0b0');for(let k=-2;k<=2;k++)px(b,x+k+Math.round(Math.sin(h*.5)),FY-h-Math.abs(k),'#e8b8c8')}
+ for(let i=0;i<W/30;i++){const x=Math.round(r()*W),rw=Math.round(3+r()*5);rect(b,x,FY-2,rw,2,'#4a5a6a');rect(b,x+1,FY-3,rw-2,1,'#6a7a88')}
+ const lift=Math.round(H*.13);
+ for(let x=ix;x<W;x++){const t=Math.min(1,(x-ix)/(W*.07));const top=WL-Math.round(lift*t+Math.sin(x*.3)*t);for(let y=top;y<WL;y++)px(b,x,y,y<top+2?E.grass:y<top+4?mix(E.grass,E.land,.5):E.land)}
+ const gy=WL-lift;
+ tree(b,Math.round(W*.83),gy,Math.round(H*.12),E);tree(b,Math.round(W*.95),gy+1,Math.round(H*.15),E);
+ const sk=E.shore,swd=sw(sk),sh=SP[sk].rows.length;
+ const dk=E.dpal;const keep=SP[sk];SP[sk]=SP[dk]||keep;sprite(b,sk,Math.round(W*.86)-swd/2,gy-sh+1,true);SP[sk]=keep;
+ weeds=[];for(let i=0;i<W/14;i++)weeds.push([Math.round(r()*W*.7),Math.round(4+r()*H*.1)]);
+ bg=b;frame=new Buf(W,H);img=new ImageData(new Uint8ClampedArray(frame.d.buffer),W,H);
+}
+function spawn(){
+ const E=ERAS[shown],{WL,FY}=geo(),r=rng(31),W=bw;mobs=[];
+ E.rep.forEach(([k,n])=>{for(let i=0;i<n;i++)mobs.push({k,x:r()*W,y:WL+(FY-WL)*(.22+r()*.4),v:(.28+r()*.2)*(i%2?-1:1),ph:r()*6})});
+ const R=bh>110?3:2;
+ for(let i=0;i<E.ammo;i++)mobs.push({k:'ammo',x:r()*W,y:WL+6+(FY-WL-12)*r(),v:(.08+r()*.1)*(r()<.5?-1:1),ph:r()*6,c:AMMO[i%4],R});
+ for(let i=0;i<E.nauti;i++)mobs.push({k:'nauti',x:r()*W,y:WL+8+(FY-WL-16)*r(),v:(.1+r()*.08)*(i%2?1:-1),ph:r()*6,R:R+1});
+ for(let i=0;i<3;i++)mobs.push({k:'fish',x:r()*W,y:WL+6+(FY-WL-14)*r(),v:(.4+r()*.3)*(i%2?-1:1),ph:r()*6});
+ for(let i=0;i<E.ptero;i++)mobs.push({k:'ptero',x:r()*W,y:6+r()*WL*.4,v:.45+r()*.3,ph:r()*6});
+ for(let i=0;i<12;i++)mobs.push({k:'bub',x:r()*W*.7,y:WL+r()*(FY-WL),v:.25+r()*.25,ph:r()*6});
+}
+function draw(){
+ if(!bg)return;const E=ERAS[shown],{WL,FY}=geo(),W=bw,t=tick;frame.d.set(bg.d);
+ const sx=Math.round(W*E.sunX);for(let k=1;k<5;k++){const w=Math.max(1,Math.round(bh*E.sunR*(1.4-k*.25)));const o=Math.round(Math.sin(t*.3+k)*2);rect(frame,sx-w+o,WL+k*2,w*2,1,mix(E.sun,E.water[0],.35+k*.1))}
+ for(let i=0;i<W/10;i++){if((i*7+t)%9<2)px(frame,(i*37+t)%W,WL+1+(i%3),'#ffffff')}
+ weeds.forEach(([x,h],i)=>{for(let j=0;j<h;j++)px(frame,x+Math.round(Math.sin(t*.12+i+j*.3)*j/h*2),FY-j,j%2?E.plant:mix(E.plant,'#000000',.2))});
+ for(const m of mobs){
+  if(m.k!=='bub'){m.x+=m.v;const span=m.k==='mosa'?44:32;if(m.v>0&&m.x>W+span)m.x=-span;if(m.v<0&&m.x<-span)m.x=W+span}
+  const bob=Math.round(Math.sin(t*.1+m.ph)*1.5),f=m.v<0;
+  if(m.k==='ammo'||m.k==='nauti')ammo(frame,m.x,m.y+bob,m.R,m.c,!f,m.k==='nauti');
+  else if(m.k==='ptero')sprite(frame,(Math.floor(t/4+m.ph)%2)?'pA':'pB',m.x,m.y+bob,false);
+  else if(m.k==='fish'){for(let j=0;j<7;j++){const fx=m.x+(j%4)*4-(j>3?2:0),fy=m.y+(j>3?3:0)+Math.round(Math.sin(t*.2+j)*.6);px(frame,fx,fy,'#f2e6a0');px(frame,fx+(f?1:-1),fy,'#e0a050')}}
+  else if(m.k==='bub'){m.y-=m.v;if(m.y<WL+2){m.y=FY-2;m.x=Math.random()*W*.7}px(frame,m.x+Math.round(Math.sin(t*.2+m.ph)),m.y,'#bfeaf0')}
+  else sprite(frame,m.k,m.x,m.y+bob,f)}
+ ctx.putImageData(img,0,0);
+}
+function size(){const r=cv.getBoundingClientRect();if(!r.width)return;const P=r.width<620?3:4;const w=Math.ceil(r.width/P),h=Math.ceil(r.height/P);if(w===bw&&h===bh)return;bw=w;bh=h;cv.width=w;cv.height=h;build();spawn();draw()}
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let last=0;function loop(ts){if(!still.matches&&ts-last>83){last=ts;tick++;draw()}requestAnimationFrame(loop)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+
+
+/* ---------- quest board: reads TODO.md ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BYNAME=Object.fromEntries(Object.entries(ICONS).map(([k,v])=>[v,k]));
+let state={title:'',end:new Date(2027,2,2),quests:[]};
+function parse(md){
+ const out={title:'',end:new Date(2027,2,2),quests:[]};let q=null;
+ md.split(/\r?\n/).forEach(line=>{
+  let m;
+  if((m=line.match(/^#\s+(.+)/)))out.title=m[1].trim();
+  else if((m=line.match(/개강\s*[:：]\s*(\d{4})-(\d{1,2})-(\d{1,2})/)))out.end=new Date(+m[1],+m[2]-1,+m[3]);
+  else if((m=line.match(/^##\s+(.+)/))){const parts=m[1].split(/\s*[·|]\s*/);const name=parts[0].trim(),an=(parts[1]||'').trim();q={name,icon:BYNAME[an]||ICONS[an]&&an||'ammo',tasks:[]};out.quests.push(q)}
+  else if(q&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/)))q.tasks.push({t:m[2].trim(),done:m[1]!==' '});
+ });
+ return out;
+}
+const eraOf=p=>p>=.75?'cre':p>=.4?'jur':'tri';
+function totals(){let d=0,n=0;state.quests.forEach(q=>q.tasks.forEach(t=>{n++;if(t.done)d++}));return{d,n,p:n?d/n:0}}
+function iconCanvas(k){
+ let b;if(k==='ammo'||k==='nauti'){b=new Buf(13,11);ammo(b,6,5,4,AMMO[0],true,k==='nauti')}
+ else{const sk=k==='ptero'?'pA':k;b=new Buf(sw(sk)+2,SP[sk].rows.length+2);sprite(b,sk,1,1+(SP[sk].a||0),false)}
+ return b}
+function render(){
+ if(state.title)$('#title').textContent=state.title;
+ $('#grid').innerHTML=state.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
+  return `<article class="card px"><header><canvas class="ico" data-i="${q.icon}"></canvas><div><h2>${esc(q.name)}</h2><small>${ICONS[q.icon]} · ${d}/${n}</small></div></header>
+  <div class="cells" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
+  <ul>${q.tasks.map(t=>`<li class="${t.done?'done':''}"><i class="box" aria-label="${t.done?'완료':'진행 전'}"></i><span class="tx">${esc(t.t)}</span></li>`).join('')}</ul></article>`}).join('');
+ $('#grid').querySelectorAll('.ico').forEach(c=>{const b=iconCanvas(c.dataset.i);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)});
+ stats();
+}
+let auto=true;
+function stats(){
+ const{d,n,p}=totals(),pct=Math.round(p*100);$('#sDone').textContent=d+'/'+n;$('#sPct').textContent=pct+'%';
+ const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),days=Math.round((state.end-t0)/864e5);
+ $('#sDay').textContent=days>0?'D-'+days:'개강!';
+ const target=auto?eraOf(p):shown,E=ERAS[target];
+ if(target!==shown){shown=target;if(bw){build();spawn();draw()}}
+ document.body.dataset.era=shown;
+ $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs;$('#xpBar').style.width=pct+'%';
+ const nx=p<.4?['쥐라기',.4]:p<.75?['백악기',.75]:null;
+ $('#eNext').textContent=nx?`${nx[0]}까지 할 일 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
+}
+document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;auto=v==='auto';if(!auto&&v!==shown){shown=v;if(bw){build();spawn();draw()}}
+ document.querySelectorAll('.eras button').forEach(o=>o.setAttribute('aria-pressed',o===b));stats()}));
+
+state=parse(document.getElementById('fallback').textContent);
+shown=eraOf(totals().p);document.body.dataset.era=shown;
+render();size();requestAnimationFrame(loop);
+fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(md=>{const s=parse(md);if(s.quests.length){state=s;render()}}).catch(()=>{});
+
+}
+</script>
+</body>
+</html>
