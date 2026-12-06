@@ -98,7 +98,7 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;color:var(--sand);t
 .dbar{height:10px;background:#06141e;margin-bottom:12px;box-shadow:inset 0 0 0 2px var(--line)}.dbar i{display:block;height:100%;background:var(--acc)}
 .dcard ul{list-style:none;margin:0;padding:0}.dcard li{display:flex;gap:8px;padding:7px 0;border-bottom:2px dashed rgba(157,188,203,.15)}
 .dcard em{font-style:normal;display:block;width:fit-content;font-size:12px;line-height:1.5;padding:0 6px;margin-bottom:3px;background:var(--c);color:#14202a}
-.dcard.egg{text-align:center;width:340px}.dcard.egg canvas{display:block;width:240px;height:240px;margin:6px auto 14px;image-rendering:pixelated;box-shadow:0 0 0 3px #9fd8ff,0 0 0 6px #0b1630}.dcard.egg .dstat{line-height:1.7;word-break:keep-all}.dcard.egg .dhow b{color:var(--sand);font-weight:400}
+.dcard.egg{text-align:center;width:340px;padding-top:60px}.dcard.egg canvas{display:block;width:240px;height:240px;margin:6px auto 14px;image-rendering:pixelated;box-shadow:0 0 0 3px #9fd8ff,0 0 0 6px #0b1630}.dcard.egg .dstat{line-height:1.7;word-break:keep-all}.dcard.egg .dhow b{color:var(--sand);font-weight:400}
 #sea.egg-on{cursor:pointer}#sea:focus-visible{outline:3px solid var(--sand);outline-offset:-3px}
 .dhow{margin:14px 0 0;font-size:12px;color:var(--mute)}.dhow code{font-family:inherit;color:var(--sand)}
 @media(max-width:620px){.cal{gap:3px}.mday{min-height:58px;padding:4px 3px 5px;gap:2px}.mday .n{font-size:15px}.mday i{font-size:0;line-height:0;height:5px;padding:0}.mday .frz,.mday .more{display:none}.wd{font-size:10px;letter-spacing:0}#wkLabel .mname{font-size:24px}}
@@ -160,15 +160,14 @@ li:last-child{border-bottom:0}
     <button data-v="tri" aria-pressed="false">트라이아스기</button>
     <button data-v="jur" aria-pressed="false">쥐라기</button>
     <button data-v="cre" aria-pressed="false">백악기</button>
-    <button data-v="ice" aria-pressed="false">빙하기</button>
   </div>
-  <span class="hint">40%에 쥐라기, 75%에 백악기로 넘어가요. 3일 연속 아무것도 안 하면 빙하기가 와요</span>
+  <span class="hint">40%에 쥐라기, 75%에 백악기로 넘어가요. 체크도 일지도 없는 날이 3일 이어지면 빙하기가 저절로 와요</span>
 </nav>
 <section class="band sec" id="calBand" aria-labelledby="calH">
   <div class="sech"><h2 id="calH">캘린더</h2><div class="wknav"><button id="wkPrev" aria-label="이전 달">‹</button><b id="wkLabel">December</b><button id="wkNext" aria-label="다음 달">›</button></div></div>
   <div class="scroll chips" id="wkChips"></div>
   <div class="cal" id="cal"></div>
-  <p class="calnote" id="calNote">날짜를 누르면 그날 할 일이 자세히 나와요. 체크한 게 하나도 없는 날은 <b>얼음</b>으로 남아요. 이틀이면 살얼음, 사흘이면 빙하기예요.</p>
+  <p class="calnote" id="calNote">날짜를 누르면 그날 할 일이 자세히 나와요. 체크한 할 일도, 쓴 일지도 없는 날은 <b>얼음</b>으로 남아요. 이틀이면 살얼음, 사흘이면 빙하기예요.</p>
 </section>
 <section class="band sec" aria-labelledby="goalH">
   <div class="sech"><h2 id="goalH">겨울방학 목표</h2><span class="hint">진행도가 바다의 시대를 바꿔요</span></div>
@@ -347,7 +346,9 @@ function parse(md){
  return out;
 }
 let state=parse(''),auto=true,week=0;
-const active=d=>(state.days[pad(d)]||[]).some(x=>x.done);
+let jdays=new Set();
+const wrote=d=>jdays.has(pad(d));
+const active=d=>(state.days[pad(d)]||[]).some(x=>x.done)||wrote(d);
 function idle(){const t=t0();if(t<=state.start||active(t))return 0;let n=0;for(let d=addD(t,-1);d>=state.start&&!active(d);d=addD(d,-1))n++;return n}
 const eraOf=p=>p>=.75?'cre':p>=.4?'jur':'tri';
 function totals(){let d=0,n=0;state.quests.forEach(q=>q.tasks.forEach(t=>{n++;if(t.done)d++}));return{d,n,p:n?d/n:0}}
@@ -362,7 +363,7 @@ function iconCanvas(k){
 function paintIcons(root){root.querySelectorAll('canvas.ico').forEach(c=>{const b=iconCanvas(c.dataset.i);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)})}
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 function months(){const out=[];for(let m=new Date(state.start.getFullYear(),state.start.getMonth(),1);m<state.end;m=new Date(m.getFullYear(),m.getMonth()+1,1))out.push(m);return out}
-function dayInfo(d){const today=t0(),items=state.days[pad(d)]||[],out=d<state.start||d>=state.end;return{items,out,isT:+d===+today,frozen:!out&&d<today&&d>=state.start&&!items.some(t=>t.done)}}
+function dayInfo(d){const today=t0(),items=state.days[pad(d)]||[],out=d<state.start||d>=state.end;return{items,out,isT:+d===+today,wrote:wrote(d),frozen:!out&&d<today&&d>=state.start&&!items.some(t=>t.done)&&!wrote(d)}}
 function renderCal(){
  const M=months();week=Math.max(0,Math.min(week,M.length-1));const m0=M[week],y=m0.getFullYear(),mo=m0.getMonth();
  $('#wkLabel').innerHTML=`<span class="mname">${MON[mo]}</span><span class="mym">${y}.${String(mo+1).padStart(2,'0')}</span>`;
@@ -380,7 +381,7 @@ function renderCal(){
 let dlg=null,dlgFrom=null;
 function openDay(ts,btn){
  closeDay();dlgFrom=btn;const d=new Date(ts),I=dayInfo(d),done=I.items.filter(t=>t.done).length;
- const status=I.out?'방학 계획 밖의 날이에요':I.frozen?'체크한 게 하나도 없어서 얼어붙은 날이에요':I.isT?(done?`오늘 ${done}개 했어요. 바다가 따뜻해요`:'오늘이에요. 하나만 체크해도 얼음을 막을 수 있어요'):d>t0()?'아직 오지 않은 날이에요':`${I.items.length}개 중 ${done}개 했어요`;
+ const status=I.out?'방학 계획 밖의 날이에요':I.frozen?'체크도 일지도 없어서 얼어붙은 날이에요':I.isT?(done?`오늘 ${done}개 했어요. 바다가 따뜻해요`:'오늘이에요. 하나만 체크해도 얼음을 막을 수 있어요'):d>t0()?'아직 오지 않은 날이에요':`${I.items.length}개 중 ${done}개 했어요`;
  dlg=document.createElement('div');dlg.className='dback';
  dlg.innerHTML=`<div class="dcard${I.frozen?' ice':''}" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="dclose" aria-label="닫기">×</button>
   <p class="dym">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}</p><h3 id="dTitle">${d.getMonth()+1}월 ${d.getDate()}일 <span>${DAY[d.getDay()]}요일</span></h3>
@@ -393,7 +394,8 @@ function openDay(ts,btn){
 function closeDay(){if(!dlg)return;cancelAnimationFrame(eggRaf);dlg.remove();dlg=null;if(dlgFrom&&dlgFrom.focus)dlgFrom.focus()}
 document.addEventListener('keydown',e=>{if(dlg&&e.key==='Escape')closeDay()});
 /* ---------- 이스터에그: 빙하기에 바다를 누르면 눈사람 ---------- */
-const iceNow=()=>!!(ERAS[shown]&&ERAS[shown].ice)||frost>=2;
+let realIce=false;
+const iceNow=()=>realIce&&shown==='ice';
 function eggs(id){let a=[];try{a=JSON.parse(localStorage.getItem('gg-eggs')||'[]')}catch(e){}if(id&&!a.includes(id)){a.push(id);try{localStorage.setItem('gg-eggs',JSON.stringify(a))}catch(e){}}return a}
 let eggRaf=0;
 function eggScene(c){const W=40,H=40,b=new Buf(W,H),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -435,13 +437,13 @@ function stats(){
  const{d,n,p}=totals(),pct=Math.round(p*100);$('#sDone').textContent=d+'/'+n;$('#sPct').textContent=pct+'%';
  const t=t0(),ds=Math.round((state.start-t)/864e5),de=Math.round((state.end-t)/864e5);
  $('#sDay').textContent=ds>0?'D-'+ds:de>0?'D-'+de:'개강!';$('#sDayL').textContent=ds>0?'방학 계획 시작까지':'개강까지';
- const idleN=idle(),iceOn=idleN>=3,fr=idleN===2?1:0;
+ const idleN=idle(),iceOn=idleN>=3,fr=idleN===2?1:0;realIce=iceOn;
  const target=auto?(iceOn?'ice':eraOf(p)):shown,E=ERAS[target];
  if(target!==shown||fr!==frost){shown=target;frost=fr;if(bw){build();spawn();draw()}}
  document.body.dataset.era=shown;eggState();
  $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs+' · 지금은 '+TOD[todNow].name;$('#xpBar').style.width=pct+'%';
  const nx=p<.4?['쥐라기',.4]:p<.75?['백악기',.75]:null;
- $('#eNext').textContent=shown==='ice'?(auto?`${idleN}일째 아무것도 안 해서 바다가 얼었어요. 오늘 하나만 체크해도 녹아요`:'3일 연속 아무것도 안 하면 이렇게 얼어붙어요'):auto&&fr?'이틀 쉬었더니 살얼음이 꼈어요. 내일도 쉬면 빙하기예요':nx?`${nx[0]}까지 목표 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
+ $('#eNext').textContent=shown==='ice'?(auto?`${idleN}일째 체크도 일지도 없어서 바다가 얼었어요. 오늘 하나만 체크하거나 일지를 쓰면 녹아요`:'3일 연속 아무것도 안 하면 이렇게 얼어붙어요'):auto&&fr?'이틀 쉬었더니 살얼음이 꼈어요. 내일도 쉬면 빙하기예요':nx?`${nx[0]}까지 목표 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
 }
 function render(){if(state.title){$('#title').textContent=state.title;document.title=state.title}renderCal();renderGoals();stats()}
 function goWeek(i){week=i;renderCal()}
@@ -453,6 +455,7 @@ document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',
  document.querySelectorAll('.eras button').forEach(o=>o.setAttribute('aria-pressed',o===b));stats()}));
 
 shown='tri';document.body.dataset.era=shown;size();requestAnimationFrame(loop);
+fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(md=>{const y=new Set();for(const m of md.matchAll(/^##\s+(\d{4})-(\d{2})-(\d{2})/gm))y.add(pad(new Date(+m[1],+m[2]-1,+m[3])));jdays=y;if(state&&state.days)render()}).catch(()=>{});
 fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(md=>{
  state=parse(md);const M=months(),t=t0();week=Math.max(0,M.findIndex(m=>t.getFullYear()===m.getFullYear()&&t.getMonth()===m.getMonth()));render();
 }).catch(()=>{$('#goals').innerHTML='<p class="none">TODO.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
