@@ -16,7 +16,7 @@ function save(path,text,msg){
   toast('저장 중…');
   return req(API+'/contents/'+path,{method:'PUT',body:JSON.stringify(body)}).then(function(j){files[path]={text:text,sha:j.content.sha};toast('저장했어요. 다른 사람에게는 1분쯤 뒤에 보여요');return text})
    .catch(function(e){if(e.status===409||e.status===422){return load(path).then(function(t){toast('다른 곳에서 먼저 바뀌어서 새로 불러왔어요. 다시 해 주세요',1);var x=new Error('conflict');x.fresh=t;throw x})}
-    toast(e.status===401||e.status===403?'토큰이 맞지 않거나 권한이 없어요. 주인장 로그인을 다시 해 주세요':'저장하지 못했어요 ('+(e.status||'네트워크')+')',1);throw e})});
+    toast(e.status===403?'토큰에 쓰기 권한이 없어요. GitHub 토큰 설정에서 Contents를 Read and write로 바꿔 주세요':e.status===401?'토큰이 만료됐거나 맞지 않아요. 주인장 로그인을 다시 해 주세요':'저장하지 못했어요 ('+(e.status||'네트워크')+')',1);throw e})});
  queue=p;return p}
 
 /* ---------- 화면: 토스트, 로그인 창, 주인장 버튼 ---------- */
@@ -50,8 +50,11 @@ function login(){
  var inp=d2.el.querySelector('#ggsTok'),msg=d2.el.querySelector('#ggsMsg');inp.focus();
  function go(){var v=inp.value.trim();if(!v){msg.textContent='토큰을 붙여넣어 주세요';return}msg.textContent='확인 중…';
   fetch(API,{headers:{Authorization:'Bearer '+v,Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(j){
-   if(!j.permissions||!j.permissions.push){msg.textContent='이 토큰은 playground 저장소에 쓸 권한이 없어요. Contents: Read and write를 확인해 주세요';return}
-   try{localStorage.setItem(KEY,v)}catch(e){}d2.close();toast('주인장 모드가 켜졌어요');changed()}).catch(function(s){msg.textContent=s===401?'토큰이 맞지 않아요':'확인하지 못했어요 ('+s+')'})}
+   if(!j.permissions||!j.permissions.push){msg.textContent='이 계정은 playground 저장소에 쓸 수 없어요';return}
+   /* 토큰 자체에 쓰기 권한이 있는지: 일부러 틀린 sha로 PUT하면 권한이 있을 땐 409(아무것도 안 바뀜), 없을 땐 403 */
+   return fetch(API+'/contents/TODO.md',{method:'PUT',headers:{Authorization:'Bearer '+v,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'권한 확인',content:'eA==',sha:'0000000000000000000000000000000000000000',branch:BR})}).then(function(r){
+    if(r.status===403||r.status===401){msg.innerHTML='토큰에 쓰기 권한이 없어요. GitHub 토큰 설정에서 <b>Contents</b>를 <b>Read and write</b>로 바꾸고 다시 눌러 주세요';return}
+    try{localStorage.setItem(KEY,v)}catch(e){}d2.close();toast('주인장 모드가 켜졌어요');changed()})}).catch(function(s){msg.textContent=s===401?'토큰이 맞지 않아요':'확인하지 못했어요 ('+s+')'})}
  d2.el.querySelector('[data-a=go]').onclick=go;inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()})}
 function paintBtn(b){var on=!!tok();b.classList.toggle('on',on);b.textContent=on?'✎ 주인장 모드':'✎ 편집';b.setAttribute('aria-label',on?'주인장 모드 켜짐, 누르면 로그아웃 메뉴':'주인장 로그인')}
 function button(){style();var b=document.createElement('button');b.type='button';b.className='ggs-own';paintBtn(b);b.addEventListener('click',login);return b}
