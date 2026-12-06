@@ -30,3 +30,8 @@ D-day는 `개강: 2027-03-02` 줄로 정해요.
 ```bash
 python3 -m http.server 8000
 ```
+
+## 티스토리 헤더 이미지
+
+`tistory-header/`에 시대별 픽셀아트 헤더가 있어요 (1920×480, 1200×400).
+다시 뽑으려면 `node tistory-header/make-header.js 320 80 6`처럼 가로·세로 픽셀과 배율을 넘겨요. 바다 그림은 `index.html` 코드를 그대로 써요.
