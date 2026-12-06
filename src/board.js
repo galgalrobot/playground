@@ -160,7 +160,9 @@ function stats(){
  const target=auto?(iceOn?'ice':eraOf(p)):shown,E=ERAS[target];
  if(target!==shown||fr!==frost){shown=target;frost=fr;if(bw){build();spawn();draw()}}
  document.body.dataset.era=shown;eggState();
- $('#eName').textContent=E.name+(auto?'':' 미리보기');$('#eYears').textContent=E.yrs+' · 지금은 '+TOD[todNow].name;$('#xpBar').style.width=pct+'%';
+ const cur=iceOn?'ice':eraOf(p);
+ document.querySelectorAll('.eras button[data-v]').forEach(o=>{if(o.dataset.v==='auto')return;o.dataset.n=o.dataset.n||o.textContent;o.textContent=o.dataset.n+(o.dataset.v===cur?' (현재)':'')});
+ $('#eName').textContent=E.name+(target===cur?' (현재)':' 미리보기');$('#eYears').textContent=E.yrs+' · 지금은 '+TOD[todNow].name;$('#xpBar').style.width=pct+'%';
  const nx=p<.4?['쥐라기',.4]:p<.75?['백악기',.75]:null;
  $('#eNext').textContent=shown==='ice'?(auto?`${idleN}일째 체크도 일지도 없어서 바다가 얼었어요. 오늘 하나만 체크하거나 일지를 쓰면 녹아요`:'3일 연속 아무것도 안 하면 이렇게 얼어붙어요'):auto&&fr?'이틀 쉬었더니 살얼음이 꼈어요. 내일도 쉬면 빙하기예요':nx?`${nx[0]}까지 목표 ${Math.max(1,Math.ceil(nx[1]*n)-d)}개 남았어요`:'마지막 시대예요. 다 깨면 방학 클리어!';
 }
