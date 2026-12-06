@@ -18,6 +18,21 @@ html.gg-world .gw-hud{position:absolute;left:64px;top:50%;transform:translateY(-
 html.gg-world .gw-hud b{font-weight:400;color:var(--gw-ink);padding:5px 8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(92,200,216,.45)}
 html.gg-world .gw-gh{pointer-events:auto;font:12px/1 Galmuri11,sans-serif;color:#06141e!important;background:var(--gw-acc);padding:7px 9px;box-shadow:0 0 0 2px var(--gw-line),0 3px 0 2px var(--gw-line);text-decoration:none!important}
 html.gg-world .gw-gh:hover{background:var(--gw-sand)}
+/* 분류 페이지 머리: 게임 창 + 주인장 글쓰기 */
+html.gg-world #content > .post-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:880px;margin:36px auto 0!important;padding:20px 24px!important;background:var(--gw-panel)!important;border:0!important;box-shadow:inset 0 0 0 3px #3e78a0,inset 0 0 0 6px var(--gw-line);clip-path:var(--gw-step);color:var(--gw-ink)}
+html.gg-world #content > .post-header h1{margin:0!important;font:400 28px/1.2 Galmuri14,Galmuri11,sans-serif!important;color:var(--gw-sand)!important;text-shadow:2px 2px 0 var(--gw-line)}
+html.gg-world #content > .post-header h1::before{content:'◆ ';color:var(--gw-acc)}
+html.gg-world #content > .post-header > span[style]{padding:2px 8px!important;font:400 13px/1.4 Galmuri11,sans-serif!important;color:#06141e;background:var(--gw-acc)}
+html.gg-world #content > .post-header .list-type{margin-left:auto;display:flex;gap:6px}
+html.gg-world #content > .post-header .list-type button{font:12px Galmuri11,sans-serif;color:var(--gw-ink);background:rgba(0,0,0,.3);border:0;padding:6px 9px;box-shadow:inset 0 0 0 2px rgba(92,200,216,.45);text-indent:0;width:auto;height:auto}
+html.gg-world #content > .post-header .list-type button.current{color:#06141e;background:var(--gw-acc)}
+html.gg-world .gw-write{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}
+html.gg-world .gw-write a{font:14px/1 Galmuri11,sans-serif;color:#2a1a08!important;background:var(--gw-sand);padding:10px 14px;text-decoration:none!important;box-shadow:0 0 0 2px var(--gw-line),0 4px 0 2px var(--gw-line)}
+html.gg-world .gw-write a:hover{transform:translateY(-1px)}
+html.gg-world .gw-write small{font:12px/1.5 Galmuri11,sans-serif;color:var(--gw-mute)}
+html.gg-world .gw-empty{max-width:880px;margin:14px auto 60px;padding:28px 24px;text-align:center;font:15px/1.7 Galmuri11,sans-serif;color:var(--gw-mute);background:rgba(6,16,36,.7);box-shadow:inset 0 0 0 2px rgba(92,200,216,.35)}
+html.gg-world .gw-empty b{display:block;font:400 18px/1.4 Galmuri14,Galmuri11,sans-serif;color:var(--gw-ink);margin-bottom:4px}
+@media (max-width:600px){html.gg-world #content > .post-header{margin:16px 8px 0!important;padding:16px!important}html.gg-world #content > .post-header h1{font-size:22px!important}html.gg-world .gw-empty{margin:12px 8px 40px}}
 /* 휴대폰 */
 @media (pointer:coarse){html.gg-world .gw-menu-hint{display:none}}
 @media (max-width:600px){
@@ -147,9 +162,15 @@ function trackCol(){const top=(document.getElementById('header')||{getBoundingCl
   if(l>40)F.push({x0:0,x1:l-8,y0:top,y1:H});if(Wd-r>40)F.push({x0:r+8,x1:Wd,y0:top,y1:H});
   let y=Math.max(0,top);vis.forEach(v=>{if(v.top-y>36)F.push({x0:0,x1:Wd,y0:y+4,y1:v.top-4});y=Math.max(y,v.bottom)});if(H-y>36)F.push({x0:0,x1:Wd,y0:y+4,y1:H})}
  window.__gwFree=F}
+/* 분류 페이지: 비어 있으면 안내, 주인장이면 이 분류에 글쓰기 */
+function catHead(){const h=document.querySelector('#content > .post-header');if(!h||h.dataset.gw||!/^\/category\//.test(location.pathname))return;h.dataset.gw='1';
+ const name=(h.querySelector('h1')||{}).textContent||'',inner=document.querySelector('#content > .inner'),empty=inner&&!inner.textContent.trim()&&!inner.querySelector('li,article,a');
+ let owner=false;try{owner=window.T&&T.config&&T.config.ROLE==='owner'}catch(e){}
+ if(owner){const w=document.createElement('div');w.className='gw-write';w.innerHTML=`<a href="/manage/newpost/?type=post">✎ ${name.replace(/[<>&]/g,'')}에 글쓰기</a><small>글쓰기 화면 위쪽 카테고리에서 '${name.replace(/[<>&]/g,'')}'를 골라 주세요</small>`;h.appendChild(w)}
+ if(empty){const e=document.createElement('div');e.className='gw-empty';e.innerHTML=`<b>아직 이 바다엔 기록이 없어요</b>${owner?'위의 버튼으로 첫 글을 남겨 보세요.':'첫 글이 가라앉기를 기다리는 중이에요.'}`;inner.after(e)}}
 function boot(){
  const st=document.createElement('style');st.id='gg-world-css';st.textContent=CSS;document.head.appendChild(st);
  if(!document.querySelector('link[href*="galmuri"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css';document.head.appendChild(l)}
- document.documentElement.classList.add('gg-world');tidy();menu();hud();trackCol();addEventListener('scroll',trackCol,{passive:true});addEventListener('resize',trackCol);startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
+ document.documentElement.classList.add('gg-world');tidy();menu();catHead();hud();trackCol();addEventListener('scroll',trackCol,{passive:true});addEventListener('resize',trackCol);startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
