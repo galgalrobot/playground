@@ -314,6 +314,14 @@ html.gg-world .gw-menu-hint{margin-top:12px;font:12px/1 Galmuri11,sans-serif;col
 .gw-me nav{display:flex;gap:6px;flex-wrap:wrap}
 .gw-me nav a{font-size:12px;padding:5px 8px;color:#06141e!important;background:#5cc8d8;text-decoration:none!important}
 .gw-me nav a:hover{background:#ffd27a}
+/* 화석 갤러리: 이미지 크기와 상관없이 같은 칸 */
+html.gg-world .cover-gallery ul{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px 18px;width:auto!important;height:auto!important;margin:0!important;padding:0!important}
+html.gg-world .cover-gallery li{list-style:none!important;width:auto!important;height:auto!important;float:none!important;position:static!important;margin:0!important;padding:0!important;transform:none!important;left:auto!important;top:auto!important}
+html.gg-world .cover-gallery li a{display:block!important;position:relative}
+html.gg-world .cover-gallery li a::before,html.gg-world .cover-gallery li a::after,html.gg-world .cover-gallery figure::before,html.gg-world .cover-gallery figure::after{display:none!important}
+html.gg-world .cover-gallery figure{display:block!important;width:100%!important;height:auto!important;aspect-ratio:4/3;margin:0 0 10px!important;padding:0!important;position:relative!important}
+html.gg-world .cover-gallery figure img{display:block;width:100%!important;height:100%!important;object-fit:cover;position:static!important;max-width:none!important}
+html.gg-world .cover-gallery .title{position:static!important;display:block!important;width:auto!important;font-size:14px!important;line-height:1.45!important;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;opacity:1!important;transform:none!important;background:none!important;padding:0!important}
 html.gg-world .tt_box_namecard{background:#f1e8d2!important;box-shadow:inset 0 0 0 2px #d8c49a}
 `;
 const COVER_TITLES={'리스트':'최근 탐험 기록','갤러리':'발견한 화석 갤러리'};
@@ -375,10 +383,26 @@ function catHead(){const h=document.querySelector('#content > .post-header');if(
  let owner=false;try{owner=window.T&&T.config&&T.config.ROLE==='owner'}catch(e){}
  if(owner){const w=document.createElement('div');w.className='gw-write';w.innerHTML=`<a href="/manage/newpost/?type=post">✎ ${name.replace(/[<>&]/g,'')}에 글쓰기</a><small>글쓰기 화면 위쪽 카테고리에서 '${name.replace(/[<>&]/g,'')}'를 골라 주세요</small>`;h.appendChild(w)}
  if(empty){const e=document.createElement('div');e.className='gw-empty';e.innerHTML=`<b>아직 이 바다엔 기록이 없어요</b>${owner?'위의 버튼으로 첫 글을 남겨 보세요.':'첫 글이 가라앉기를 기다리는 중이에요.'}`;inner.after(e)}}
+/* 사진 없는 글: 돌에 박힌 픽셀 화석을 그려서 썸네일로 */
+function fossilPng(seed){const w=64,h=48,b=new Buf(w,h),r=rng(seed*97+11);
+ const stones=[['#4a4258','#3a3448','#2c2838'],['#5a4a3a','#463a2e','#362c24'],['#3e4a5a','#323c4a','#262e3a']][Math.floor(seed/3)%3];
+ grad(b,0,h,stones);for(let i=0;i<70;i++)px(b,Math.floor(r()*w),Math.floor(r()*h),r()<.5?mix(stones[0],'#ffffff',.12):mix(stones[2],'#000000',.2));
+ for(let i=0;i<3;i++){const y=Math.floor(8+r()*(h-16));for(let x=0;x<w;x++)if(r()<.7)px(b,x,y+Math.round(Math.sin(x*.2+i)),mix(stones[1],'#000000',.15))}
+ const B='#e8dcc0',B2='#c4b28c',D='#7a6a50',E='#2a2018',cx=Math.round(w/2+r()*6-3),cy=h/2,kind=seed%3;
+ if(kind===0){const R=14;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const d=Math.hypot(dx,dy);if(d>R+.35)continue;const a=Math.atan2(dy,dx);
+   let c=d>R-.8?D:(Math.floor(a*7/Math.PI+d*1.1)%2?B:B2);const sp=((d-(a+Math.PI)/(2*Math.PI)*4.5)%4.5+4.5)%4.5;if(sp<.7&&d>2)c=D;if(d<1.5)c=D;px(b,cx+dx,cy+dy,c)}}
+ else if(kind===1){for(let dy=-12;dy<=12;dy++){const hw=Math.round(Math.sqrt(1-(dy/13)**2)*12);for(let dx=-hw;dx<=hw;dx++){let c=Math.abs(dx)<4?B:B2;if(dy%3===0)c=D;if(Math.abs(dx)===hw)c=D;if(dy<-9)c=Math.abs(dx)<6?B:D;px(b,cx+dx,cy+dy,c)}}
+  px(b,cx-3,cy-11,E);px(b,cx+3,cy-11,E)}
+ else{for(let x=-18;x<=18;x++){px(b,cx+x,cy,B);if(x%3===0&&x>-14&&x<12){const L=Math.round(7-Math.abs(x)*.25);for(let k=1;k<=L;k++){px(b,cx+x+Math.round(k*.3),cy-k,k===L?D:B2);px(b,cx+x+Math.round(k*.3),cy+k,k===L?D:B2)}}}
+  for(let dy=-5;dy<=5;dy++)for(let dx=0;dx<=8-Math.abs(dy);dx++)px(b,cx+19+dx,cy+dy,dx===8-Math.abs(dy)?D:B2);px(b,cx+22,cy-2,E);
+  for(let k=0;k<6;k++){px(b,cx-19-k,cy-k,B2);px(b,cx-19-k,cy+k,B2)}}
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),w,h),0,0);return c.toDataURL()}
+function fossils(){document.querySelectorAll('.cover-gallery li figure').forEach((f,i)=>{if(f.querySelector('img:not(.gw-fossil)')||f.querySelector('.gw-fossil'))return;const a=f.closest('a'),n=parseInt(((a&&a.getAttribute('href'))||'').replace(/\D/g,''),10)||i;
+ const im=document.createElement('img');im.className='gw-fossil';im.alt='';im.src=fossilPng(n);im.style.imageRendering='pixelated';f.textContent='';f.appendChild(im)})}
 function boot(){
  const st=document.createElement('style');st.id='gg-world-css';st.textContent=CSS;document.head.appendChild(st);
  if(!document.querySelector('link[href*="galmuri"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css';document.head.appendChild(l)}
- document.documentElement.classList.add('gg-world');tidy();menu();catHead();hud();trackCol();addEventListener('scroll',trackCol,{passive:true});addEventListener('resize',trackCol);startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
+ document.documentElement.classList.add('gg-world');tidy();fossils();menu();catHead();hud();trackCol();addEventListener('scroll',trackCol,{passive:true});addEventListener('resize',trackCol);startWorld();if(matchMedia('(pointer:fine)').matches)meTip();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
