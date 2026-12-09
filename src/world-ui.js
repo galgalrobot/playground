@@ -114,7 +114,7 @@ html.gg-world .cover-gallery li a{display:block!important;position:relative;back
 html.gg-world .cover-gallery li a::before,html.gg-world .cover-gallery li a::after,html.gg-world .cover-gallery figure::before,html.gg-world .cover-gallery figure::after{display:none!important}
 html.gg-world .cover-gallery figure{display:block!important;width:100%!important;height:auto!important;aspect-ratio:4/3;margin:0 0 10px!important;padding:0!important;position:relative!important}
 html.gg-world .cover-gallery figure img{display:block;width:100%!important;height:100%!important;object-fit:cover;position:static!important;max-width:none!important}
-html.gg-world .cover-gallery .title{position:static!important;display:block!important;width:auto!important;font-size:14px!important;line-height:1.45!important;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;opacity:1!important;transform:none!important;background:none!important;padding:0!important}
+html.gg-world .cover-gallery .title{position:static!important;display:block!important;visibility:visible!important;width:auto!important;font-size:14px!important;line-height:1.45!important;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;opacity:1!important;transform:none!important;background:none!important;padding:0!important}
 html.gg-world .tt_box_namecard{background:#f1e8d2!important;box-shadow:inset 0 0 0 2px #d8c49a}
 `;
 const COVER_TITLES={'리스트':'최근 탐험 기록','갤러리':'발견한 화석 갤러리'};
