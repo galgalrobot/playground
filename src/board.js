@@ -17,7 +17,7 @@ function parse(md){
    if((m=line.match(/^##\s+(.+)/))&&!line.startsWith('###')){grp={name:m[1].trim(),quests:[],ln};out.groups.push(grp);q=null}
    else if((m=line.match(/^###\s+(.+)/))){const p=m[1].split(/\s*[·|]\s*/),an=(p[1]||'').trim();
     if(!grp){grp={name:'목표',quests:[]};out.groups.push(grp)}
-    q={name:p[0].trim(),icon:BYNAME[an]||(ICONS[an]&&an)||'ammo',tasks:[],c:CAT[out.quests.length%CAT.length],ln};grp.quests.push(q);out.quests.push(q)}
+    q={name:p[0].trim(),icon:BYNAME[an]||(ICONS[an]&&an)||'ammo',cat:(p[2]||'').trim(),tasks:[],c:CAT[out.quests.length%CAT.length],ln};grp.quests.push(q);out.quests.push(q)}
    else if(q&&(m=line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)/)))q.tasks.push({t:m[2].trim(),done:m[1]!==' ',ln});
   }else{
    if((m=line.match(/^###\s+(\d{1,2})\/(\d{1,2})/))){let y=out.start.getFullYear();if(+m[1]-1<out.start.getMonth())y++;const dd=new Date(y,+m[1]-1,+m[2]);day=pad(dd);out.days[day]=out.days[day]||[];out.dayAt[day]={ln,d:dd}}
@@ -63,6 +63,7 @@ function renderCal(){
 let dlg=null,dlgFrom=null;
 let dlgTs=null;
 const OWN=()=>!!(window.GG&&GG.store&&GG.store.owner()&&!framedQ);
+const BLOG='https://cloudhoop.tistory.com'; /* 목표의 세 번째 칸(분류)이 가리키는 티스토리 */
 const framedQ=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 function dayCard(d){const I=dayInfo(d),done=I.items.filter(t=>t.done).length,own=OWN();
  const status=I.out?'방학 계획 밖의 날이에요':I.frozen?'체크도 일지도 없어서 얼어붙은 날이에요':I.isT?(done?`오늘 ${done}개 했어요. 바다가 따뜻해요`:'오늘이에요. 하나만 체크해도 얼음을 막을 수 있어요'):d>t0()?'아직 오지 않은 날이에요':`${I.items.length}개 중 ${done}개 했어요`;
@@ -149,6 +150,7 @@ function renderGoals(){const own=OWN();
   return `<h3 class="grp">${own&&g.ln!=null?`<button class="ged" data-a="gren" data-grp="${g.ln}" title="눌러서 이름 고치기">${esc(g.name)}</button>`:esc(g.name)} <span>${d}/${all.length}</span>${own&&g.ln!=null?`<button class="gx" data-a="gdel" data-grp="${g.ln}" aria-label="${esc(g.name)} 분류 삭제">×</button>`:''}</h3><div class="grid">${g.quests.map(q=>{const d=q.tasks.filter(t=>t.done).length,n=q.tasks.length,on=n?Math.round(d/n*10):0;
   return `<article class="card px" data-q="${q.ln}"><header><canvas class="ico" data-i="${q.icon}" style="--c:${q.c}"></canvas><div class="qh">${own?`<button class="ged" data-a="qedit" data-qln="${q.ln}" title="눌러서 이름과 동물 고치기"><h4>${esc(q.name)}</h4></button>`:`<h4>${esc(q.name)}</h4>`}<small>${ICONS[q.icon]} · ${d}/${n}</small></div>${own?`<button class="gx" data-a="qdel" data-qln="${q.ln}" aria-label="${esc(q.name)} 목표 삭제">×</button>`:''}</header>
   <div class="cells" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
+  ${q.cat?`<a class="qblog" href="${BLOG}/category/${q.cat.split('/').map(encodeURIComponent).join('/')}" target="_top" title="티스토리 '${esc(q.cat)}' 분류로 가기">▸ 티스토리 ${esc(q.cat)} 기록 보기</a>`:''}
   <ul>${q.tasks.map(t=>own?`<li class="${t.done?'done':''}" data-ln="${t.ln}"><button class="box" data-gln="${t.ln}" aria-label="${esc(t.t)} ${t.done?'완료 취소':'완료'}"></button><button class="tx ged" data-a="tedit" data-ln="${t.ln}" title="눌러서 고치기">${esc(t.t)}</button><button class="del" data-a="tdel" data-ln="${t.ln}" aria-label="${esc(t.t)} 삭제">×</button></li>`
    :`<li class="${t.done?'done':''}"><i class="box"></i><span class="tx">${esc(t.t)}</span></li>`).join('')}</ul>
   ${own?`<form class="tadd" data-qln="${q.ln}"><input name="t" placeholder="+ 할 일 추가하고 Enter" aria-label="${esc(q.name)}에 할 일 추가" autocomplete="off"></form>`:''}</article>`}).join('')}${own&&g.ln!=null?`<button class="qadd" data-a="qadd" data-grp="${g.ln}">+ 목표 추가</button>`:''}</div>`}).join('')
@@ -170,7 +172,7 @@ function goalAction(e){if(!OWN())return;const b=e.target.closest('[data-a]');if(
  else if(a==='qedit'){const ln=+b.dataset.qln,q=state.quests.find(x=>x.ln===ln);if(!q)return;const f=document.createElement('form');f.className='inl qf';
   f.innerHTML=`<input name="n" value="${esc(q.name)}" aria-label="목표 이름" autocomplete="off"><select name="an" aria-label="목표 동물">${ANIMALS.map(x=>`<option${x===ICONS[q.icon]?' selected':''}>${x}</option>`).join('')}</select><button>저장</button>`;
   b.replaceWith(f);f.n.focus();f.n.select();f.addEventListener('keydown',k=>{if(k.key==='Escape'){k.preventDefault();renderGoals()}});
-  f.onsubmit=ev=>{ev.preventDefault();const v=f.n.value.trim().replace(/[·|:：]/g,' ');if(!v)return;const L2=lines();L2[ln]=`### ${v} · ${f.an.value}`;
+  f.onsubmit=ev=>{ev.preventDefault();const v=f.n.value.trim().replace(/[·|:：]/g,' ');if(!v)return;const L2=lines();L2[ln]=`### ${v} · ${f.an.value}${q.cat?' · '+q.cat:''}`;
    if(v!==q.name&&state.cal!=null)for(let i=state.cal;i<L2.length;i++){const m=L2[i].match(/^(\s*[-*]\s+\[[ xX]\]\s+)([^:：]{1,20})([:：]\s*.*)$/);if(m&&m[2].trim()===q.name)L2[i]=m[1]+v+m[3]}
    commit(L2,'목표 수정: '+v)}}
  else if(a==='qdel'){const ln=+b.dataset.qln,q=state.quests.find(x=>x.ln===ln);if(!q)return;
