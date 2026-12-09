@@ -317,7 +317,7 @@ html.gg-world .gw-menu-hint{margin-top:12px;font:12px/1 Galmuri11,sans-serif;col
 /* 화석 갤러리: 이미지 크기와 상관없이 같은 칸 */
 html.gg-world .cover-gallery ul{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px 18px;width:auto!important;height:auto!important;margin:0!important;padding:0!important}
 html.gg-world .cover-gallery li{list-style:none!important;width:auto!important;height:auto!important;float:none!important;position:static!important;margin:0!important;padding:0!important;transform:none!important;left:auto!important;top:auto!important}
-html.gg-world .cover-gallery li a{display:block!important;position:relative}
+html.gg-world .cover-gallery li a{display:block!important;position:relative;background:transparent!important;padding:0!important;border:0!important}
 html.gg-world .cover-gallery li a::before,html.gg-world .cover-gallery li a::after,html.gg-world .cover-gallery figure::before,html.gg-world .cover-gallery figure::after{display:none!important}
 html.gg-world .cover-gallery figure{display:block!important;width:100%!important;height:auto!important;aspect-ratio:4/3;margin:0 0 10px!important;padding:0!important;position:relative!important}
 html.gg-world .cover-gallery figure img{display:block;width:100%!important;height:100%!important;object-fit:cover;position:static!important;max-width:none!important}
