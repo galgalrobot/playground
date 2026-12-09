@@ -190,8 +190,13 @@ function fossilPng(seed){const w=64,h=48,b=new Buf(w,h),r=rng(seed*97+11);
   for(let dy=-5;dy<=5;dy++)for(let dx=0;dx<=8-Math.abs(dy);dx++)px(b,cx+19+dx,cy+dy,dx===8-Math.abs(dy)?D:B2);px(b,cx+22,cy-2,E);
   for(let k=0;k<6;k++){px(b,cx-19-k,cy-k,B2);px(b,cx-19-k,cy+k,B2)}}
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),w,h),0,0);return c.toDataURL()}
-function fossils(){document.querySelectorAll('.cover-gallery li figure').forEach((f,i)=>{if(f.querySelector('img:not(.gw-fossil)')||f.querySelector('.gw-fossil'))return;const a=f.closest('a'),n=parseInt(((a&&a.getAttribute('href'))||'').replace(/\D/g,''),10)||i;
- const im=document.createElement('img');im.className='gw-fossil';im.alt='';im.src=fossilPng(n);im.style.imageRendering='pixelated';f.textContent='';f.appendChild(im)})}
+function fossils(){document.querySelectorAll('.cover-gallery li figure').forEach((f,i)=>{if(f.dataset.gwF)return;f.dataset.gwF='1';const a=f.closest('a'),n=parseInt(((a&&a.getAttribute('href'))||'').replace(/\D/g,''),10)||i;
+ const toFossil=im=>{im.src=fossilPng(n);im.classList.add('gw-fossil');im.style.imageRendering='pixelated';im.removeAttribute('srcset')};
+ const img=f.querySelector('img');
+ if(!img){const im=document.createElement('img');im.alt='';f.textContent='';f.appendChild(im);toFossil(im);return}
+ /* 썸네일을 못 불러오면 티스토리가 곰 그림(xBoxReplace)으로 바꾸는데, 그때도 화석으로 */
+ const check=()=>{if(!img.classList.contains('gw-fossil')&&/xBoxReplace/.test(img.src))toFossil(img)};
+ img.addEventListener('load',check);img.addEventListener('error',()=>toFossil(img));check()})}
 function boot(){
  const st=document.createElement('style');st.id='gg-world-css';st.textContent=CSS;document.head.appendChild(st);
  if(!document.querySelector('link[href*="galmuri"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css';document.head.appendChild(l)}
