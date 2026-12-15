@@ -13,11 +13,11 @@ var files={},queue=Promise.resolve();
 function load(path){return req(API+'/contents/'+path+'?ref='+BR).then(function(j){files[path]={text:b64d(j.content),sha:j.sha};return files[path].text})}
 /* 되돌리기: 이 페이지에서 저장한 것만 순서대로 기억해요 (새로고침하면 비워져요) */
 var hist=[],restorers={},MAXH=30;
-function save(path,text,msg,isUndo){
+function save(path,text,msg,isUndo,noUndo){
  var p=queue.catch(function(){}).then(function(){var f=files[path]||{},before=f.text,body={message:msg,content:b64e(text),branch:BR};if(f.sha)body.sha=f.sha;
   toast('저장 중…');
   return req(API+'/contents/'+path,{method:'PUT',body:JSON.stringify(body)}).then(function(j){files[path]={text:text,sha:j.content.sha};
-   if(!isUndo&&before!=null&&before!==text){hist.push({path:path,before:before,msg:msg});if(hist.length>MAXH)hist.shift()}
+   if(!isUndo&&!noUndo&&before!=null&&before!==text){hist.push({path:path,before:before,msg:msg});if(hist.length>MAXH)hist.shift()}
    paintUndo();
    if(isUndo)toast('되돌렸어요: '+msg.replace(/^되돌리기:\s*/,''));else toast('저장했어요. 다른 사람에게는 1분쯤 뒤에 보여요',0,hist.length?'되돌리기':null);return text})
    .catch(function(e){if(e.status===409||e.status===422){return load(path).then(function(t){toast('다른 곳에서 먼저 바뀌어서 새로 불러왔어요. 다시 해 주세요',1);var x=new Error('conflict');x.fresh=t;throw x})}
@@ -80,5 +80,5 @@ function login(){
 function paintBtn(b){var on=!!tok();b.classList.toggle('on',on);b.innerHTML=on?'✎ 주인장<span class="ggs-t"> 모드</span>':'✎ 편집';b.setAttribute('aria-label',on?'주인장 모드 켜짐, 누르면 로그아웃 메뉴':'주인장 로그인')}
 function button(){style();var b=document.createElement('button');b.type='button';b.className='ggs-own';paintBtn(b);b.addEventListener('click',login);return b}
 window.GG=window.GG||{};
-window.GG.store={owner:function(){return !!tok()},load:load,save:function(p,t,m){return save(p,t,m)},undo:undo,undoButton:undoButton,onRestore:function(path,f){(restorers[path]=restorers[path]||[]).push(f)},toast:toast,login:login,button:button,dialog:dialog,onChange:function(f){listeners.push(f)}};
+window.GG.store={owner:function(){return !!tok()},load:load,save:function(p,t,m,o){return save(p,t,m,0,!!(o&&o.noUndo))},undo:undo,clearUndo:function(){hist=[];paintUndo()},undoButton:undoButton,onRestore:function(path,f){(restorers[path]=restorers[path]||[]).push(f)},toast:toast,login:login,button:button,dialog:dialog,onChange:function(f){listeners.push(f)}};
 })();

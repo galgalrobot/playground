@@ -563,7 +563,7 @@ document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',
  document.querySelectorAll('.eras button').forEach(o=>o.setAttribute('aria-pressed',o===b));stats()}));
 
 shown='tri';document.body.dataset.era=shown;size();requestAnimationFrame(loop);
-fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(md=>{const y=new Set();for(const m of md.matchAll(/^##\s+(\d{4})-(\d{2})-(\d{2})/gm))y.add(pad(new Date(+m[1],+m[2]-1,+m[3])));jdays=y;if(state&&state.days)render()}).catch(()=>{});
+fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(md=>{const y=new Set();for(const m of md.matchAll(/^##\s+(\d{4})-(\d{2})-(\d{2})/gm))y.add(pad(new Date(+m[1],+m[2]-1,+m[3])));const dl=md.match(/^days:(.*)$/m);if(dl)for(const m of dl[1].matchAll(/(\d{4})-(\d{2})-(\d{2})/g))y.add(pad(new Date(+m[1],+m[2]-1,+m[3])));jdays=y;if(state&&state.days)render()}).catch(()=>{});
 $('#goals').addEventListener('click',goalToggle);$('#goals').addEventListener('click',goalAction);$('#goals').addEventListener('submit',goalAdd);
 const plainTodo=()=>fetch('TODO.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
 function loadTodo(){return (OWN()?GG.store.load('TODO.md').catch(plainTodo):plainTodo())}

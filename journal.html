@@ -13,7 +13,7 @@
    COLOUR ocean blues sinking to near-black; layer accents teal, blue, violet glow
    TYPE Galmuri14 titles + Galmuri11 text
    LAYOUT nav, title + counts; full-bleed sea with layer labels; dive chart; filters + entries in one column
-   일지는 JOURNAL.md에서 고쳐요. 이 파일은 화면만 그려요. */
+   일지는 JOURNAL.md에 비밀번호로 암호화해서 저장해요 (AES-GCM, 키는 PBKDF2-SHA256). 이 파일은 화면만 그려요. */
 :root{color-scheme:dark;--bg:#071b2c;--deep:#030c16;--panel:#0d2a40;--panel2:#0a2234;--line:#25587a;--ink:#eef6f7;--mute:#9dbccb;--sand:#f2da9c;--mix:#6fe3d3;--thermo:#6aa6ff;--abyss:#c88bff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -132,6 +132,10 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
 @media(max-width:600px){.stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.st{min-width:0;padding:10px 12px}.st b{font-size:22px}.st span{white-space:normal;word-break:keep-all;line-height:1.35;display:block}}
 @media(max-width:600px){.nav{gap:4px}.nav a{white-space:nowrap;flex:none;padding:0 10px;font-size:14px}.nav .ggp-me{flex:none}}
 .dcol span{overflow:visible}.dcol:last-child span{display:flex;justify-content:flex-end}
+.lockbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;font-size:14px;color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}.lockbar[hidden]{display:none}.lockbar.warn{color:var(--sand);box-shadow:inset 0 0 0 2px #8a6a2a}
+.lockbar button,.lockp button{font:14px/1 Galmuri11,sans-serif;padding:8px 12px;border:0;cursor:pointer;color:#06141e;background:var(--sand)}
+.lockp{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:36px 16px;text-align:center;color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}.lockp b{font:400 20px/1.3 Galmuri14,Galmuri11,sans-serif;color:var(--ink)}
+.ggs-card .ggs-chk{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:#a9c6da}.ggs-card .ggs-chk input{width:auto;box-shadow:none}.ggs-card .ggs-lab{display:block;margin-top:10px}
 </style>
 </head>
 <body>
@@ -171,11 +175,12 @@ h2{font-size:28px;line-height:1.1;margin:0;color:var(--sand)}
       <button data-f="abyss" aria-pressed="false">심해층</button>
     </div>
   </div>
+  <div class="lockbar" id="lockbar" hidden></div>
   <div class="jnav"><button id="mPrev" aria-label="이전 달">‹</button><b id="mLabel">December</b><button id="mNext" aria-label="다음 달">›</button><button id="mToday" class="today-b">오늘</button></div>
   <div class="cal" id="jcal"><p class="none">일지를 불러오는 중이에요.</p></div>
   <p class="calnote">날짜를 누르면 그날 일지가 나와요. 칸 색은 그날의 층이에요.</p>
 </section>
-<footer class="band wrap foot">일지는 저장소의 <a href="https://github.com/galgalrobot/playground/blob/main/JOURNAL.md">JOURNAL.md</a>에 저장돼요. 주인장 모드에서는 이 페이지에서 바로 써요. 픽셀아트는 코드로 직접 그렸어요.</footer>
+<footer class="band wrap foot">일지는 비밀번호로 잠가서 저장소의 JOURNAL.md에 암호문으로 저장해요. 비밀번호를 넣어야 이 페이지에서 읽을 수 있어요. 픽셀아트는 코드로 직접 그렸어요.</footer>
 <script src="gh-store.js"></script>
 <script>
 {
@@ -325,7 +330,7 @@ function bodyHtml(lines){let h='',para=[],list=[];
  lines.forEach(l=>{const m=l.match(/^\s*[-*]\s+(.+)/);if(m){flushP();list.push(m[1])}else if(!l.trim()){flushP();flushL()}else{flushL();para.push(l.trim())}});
  flushP();flushL();return h||'<p class="none">내용 없음</p>'}
 function iconBuf(k,water){const s=SP[k],w=sw(k)+4,h=s.rows.length+4,b=new Buf(w,h);rect(b,0,0,w,h,water);sprite(b,k,2,2,false);if(k==='angler')glow(b,2+14,4,3,'#fff3a0',.6);return b}
-let data={title:'',entries:[]},filter='all';
+let data={title:'',entries:[]},filter='all',locked=false,raw='';
 function renderDive(){
  const byDay={};data.entries.forEach(e=>{const k=key(e.date);if(!byDay[k])byDay[k]=e});
  const latest=data.entries.length?data.entries[0].date:t0(),end=latest>t0()?latest:t0(),today=t0();
@@ -340,7 +345,8 @@ const snip=e=>{const l=e.lines.find(x=>x.trim())||'';return l.replace(/^\s*[-*]\
 function paintIcons(root){root.querySelectorAll('canvas[data-k]').forEach(c=>{const b=iconBuf(c.dataset.k,c.dataset.w);c.width=b.w;c.height=b.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer),b.w,b.h),0,0)})}
 function renderList(){
  const y=calM.getFullYear(),mo=calM.getMonth(),B=byDay(),today=t0();
- $('#newBtn').hidden=!OWN();
+ $('#newBtn').hidden=!CAN();paintLock();
+ if(locked){$('#jcal').innerHTML='<div class="lockp"><b>잠긴 일지예요</b><span>비밀번호를 넣으면 이 브라우저에서만 열려요.</span><button type="button" data-jl="open">비밀번호 넣고 열기</button></div>';return}
  $('#mLabel').innerHTML=`<span class="mname">${MON[mo]}</span><span class="mym">${y}.${String(mo+1).padStart(2,'0')}</span>`;
  const lead=calM.getDay(),days=new Date(y,mo+1,0).getDate(),cells=Math.ceil((lead+days)/7)*7;
  let h=WD.map((w,i)=>`<b class="wd${i===0?' sun':i===6?' sat':''}">${w}</b>`).join('');
@@ -353,7 +359,7 @@ function renderList(){
 /* 날짜 창 */
 let dlg=null,dlgD=null,dlgFrom=null;
 function dayEntries(d){return byDay()[key(d)]||[]}
-function fillDay(mode,ed){if(!dlg)return;const d=dlgD,es=dayEntries(d),own=OWN(),card=dlg.querySelector('.dcard');
+function fillDay(mode,ed){if(!dlg)return;const d=dlgD,es=dayEntries(d),own=CAN(),card=dlg.querySelector('.dcard');
  card.innerHTML=`<button class="dclose" aria-label="닫기">×</button><p class="dym">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}</p><h3 id="dTitle">${d.getMonth()+1}월 ${d.getDate()}일 <span>${DAY[d.getDay()]}요일</span></h3>`;
  if(own&&(mode==='edit'||!es.length)){const f=editor(ed||null,d);card.appendChild(f);f.b.focus();return}
  card.insertAdjacentHTML('beforeend',es.length?es.map(e=>`<article class="dent ${e.layer}"><canvas data-k="${LAYER[e.layer].icon}" data-w="${LAYER[e.layer].water}" aria-hidden="true"></canvas><div class="body"><span class="tag ${e.layer}">${LAYER[e.layer].name}</span>${bodyHtml(e.lines)}${own?`<div class="eact"><button data-a="edit" data-ln="${e.ln}">✎ 고치기</button><button data-a="del" data-ln="${e.ln}">× 지우기</button></div>`:''}</div></article>`).join('')
@@ -363,7 +369,7 @@ function openDay(d,from,mode){closeDay();dlgD=d;dlgFrom=from||null;
  dlg=document.createElement('div');dlg.className='dback';dlg.innerHTML='<div class="dcard" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>';document.body.appendChild(dlg);
  const es=dayEntries(d);fillDay(mode,mode==='edit'?es[0]:null);
  dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target.closest('.dclose')){closeDay();return}
-  const b=ev.target.closest('.eact [data-a]');if(!b||!OWN())return;const e=data.entries.find(x=>x.ln===+b.dataset.ln);if(!e)return;
+  const b=ev.target.closest('.eact [data-a]');if(!b||!CAN())return;const e=data.entries.find(x=>x.ln===+b.dataset.ln);if(!e)return;
   if(b.dataset.a==='del')delEntry(e);else fillDay('edit',e)})}
 function closeDay(){if(!dlg)return;dlg.remove();dlg=null;dlgD=null;if(dlgFrom&&dlgFrom.focus)dlgFrom.focus()}
 function refreshDay(){if(dlg&&!dlg.querySelector('.editor'))fillDay()}
@@ -373,9 +379,9 @@ const moveM=k=>{calM=new Date(calM.getFullYear(),calM.getMonth()+k,1);renderList
 $('#mPrev').addEventListener('click',()=>moveM(-1));$('#mNext').addEventListener('click',()=>moveM(1));
 $('#mToday').addEventListener('click',()=>{const t=t0();calM=new Date(t.getFullYear(),t.getMonth(),1);renderList()});
 function render(){
- if(data.title){$('#title').textContent=data.title;document.title=data.title}
+ {const tt=locked?'galgalrobot의 일지':data.title;if(tt){$('#title').textContent=tt;document.title=tt}}
  const n=l=>data.entries.filter(e=>e.layer===l).length;
- $('#nAll').textContent=data.entries.length;$('#nMix').textContent=n('mix');$('#nThermo').textContent=n('thermo');$('#nAbyss').textContent=n('abyss');
+ const q=locked?'?':null;$('#nAll').textContent=q||data.entries.length;$('#nMix').textContent=q||n('mix');$('#nThermo').textContent=q||n('thermo');$('#nAbyss').textContent=q||n('abyss');
  renderDive();renderList();
 }
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(o=>o.setAttribute('aria-pressed',o===b));renderList()});
@@ -384,6 +390,7 @@ size();requestAnimationFrame(loop);renderDive();
 /* ---------- 주인장 모드: 노션처럼 바로 쓰고 고치고 지우기 ---------- */
 const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 const OWN=()=>!!(window.GG&&GG.store&&GG.store.owner()&&!framed);
+const CAN=()=>OWN()&&!locked;
 let src='';
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function editor(e,day){const d=e?e.date:(day||t0()),ly=e?e.layer:'mix',body=e?e.lines.join('\n'):'';
@@ -397,21 +404,75 @@ function editor(e,day){const d=e?e.date:(day||t0()),ly=e?e.layer:'mix',body=e?e.
  return f}
 function block(f){const [y,m,d]=f.d.value.split('-'),ly=f.l.value||'mix',body=f.b.value.replace(/\r/g,'').replace(/^##?\s/gm,m=>'\\'+m).trim();
  return [`## ${y}-${m}-${d} · ${LAYER[ly].name}`,...(body?body.split('\n'):[]),'']}
-function commit(L,msg){const prev=src;src=L.join('\n').replace(/\n{3,}/g,'\n\n');data=parse(src);render();
- return GG.store.save('JOURNAL.md',src,msg).catch(err=>{src=err.fresh!=null?err.fresh:prev;data=parse(src);render()})}
+async function commit(L,msg){const sealed=isSealed(raw);if(sealed&&!jkey)return;const prev=src;src=L.join('\n').replace(/\n{3,}/g,'\n\n');data=parse(src);render();
+ const back=err=>{if(err&&err.fresh!=null)return show(err.fresh);src=prev;data=parse(src);render()};
+ let out;try{out=sealed?await seal(src):src}catch(e){GG.store.toast('암호화하지 못했어요. 저장하지 않았어요',1);return back()}
+ return GG.store.save('JOURNAL.md',out,msg).then(t=>{raw=t}).catch(back)}
 function saveEntry(f){if(!f.d.value)return;f.remove();const L=src.split(/\r?\n/),B=block(f),ln=f.dataset.ln;
- if(ln!==''){const e=data.entries.find(x=>x.ln===+ln);if(!e)return;L.splice(e.ln,e.end-e.ln,...B);commit(L,'일지 수정: '+f.d.value).then(refreshDay);refreshDay()}
+ if(ln!==''){const e=data.entries.find(x=>x.ln===+ln);if(!e)return;L.splice(e.ln,e.end-e.ln,...B);commit(L,'일지 수정').then(refreshDay);refreshDay()}
  else{const first=data.entries.length?Math.min(...data.entries.map(x=>x.ln)):-1;
   if(first>=0)L.splice(first,0,...B);else{while(L.length&&!L[L.length-1].trim())L.pop();L.push('',...B)}
-  commit(L,'일지 쓰기: '+f.d.value).then(refreshDay);refreshDay()}}
+  commit(L,'일지 쓰기').then(refreshDay);refreshDay()}}
 function delEntry(e){const d=GG.store.dialog(`<h3>이 일지를 지울까요?</h3><p>${e.date.getMonth()+1}월 ${e.date.getDate()}일 · ${LAYER[e.layer].name}</p><p class="ggs-note">GitHub 기록에는 남아서 나중에 되살릴 수 있어요.</p><div class="ggs-row"><button class="ggs-btn sub" data-a="no">그대로 두기</button><button class="ggs-btn" data-a="yes">지우기</button></div>`);
  d.el.querySelector('[data-a=no]').onclick=d.close;
- d.el.querySelector('[data-a=yes]').onclick=()=>{d.close();const L=src.split(/\r?\n/);L.splice(e.ln,e.end-e.ln);commit(L,'일지 삭제: '+iso(e.date)).then(refreshDay);refreshDay()}}
-$('#newBtn').addEventListener('click',()=>{if(!OWN())return;const t=t0();calM=new Date(t.getFullYear(),t.getMonth(),1);renderList();openDay(t,$('#newBtn'),'edit')});
+ d.el.querySelector('[data-a=yes]').onclick=()=>{d.close();const L=src.split(/\r?\n/);L.splice(e.ln,e.end-e.ln);commit(L,'일지 삭제').then(refreshDay);refreshDay()}}
+$('#newBtn').addEventListener('click',()=>{if(!CAN())return;const t=t0();calM=new Date(t.getFullYear(),t.getMonth(),1);renderList();openDay(t,$('#newBtn'),'edit')});
+/* ---------- 잠금: JOURNAL.md를 비밀번호로 암호화해요 ----------
+   비밀번호에서 PBKDF2-SHA256(600,000회)로 AES-GCM 256 키를 만들고, 저장할 때마다 새 IV로 암호화해요.
+   비밀번호는 어디에도 저장하지 않아요. "기억하기"를 켜면 만든 키만 이 브라우저 localStorage에 남아요.
+   days 줄은 퀘스트 로그 달력(얼음 녹이기)이 쓰는 날짜 목록이라 암호화하지 않아요. 내용과 층은 암호문 안에만 있어요. */
+const LK='gg-journal-key',ITER=600000,MARK='GGJ1:',TE=new TextEncoder(),TD=new TextDecoder();
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+let jkey=null,jsalt=null,seq=0;
+const isSealed=t=>/^GGJ1:/m.test(t||'');
+function unpack(t){const L=t.split(/\r?\n/),i=L.findIndex(l=>l.startsWith(MARK)),[,it,salt,iv]=L[i].split(':');return{iter:+it,salt,iv,ct:L.slice(i+1).join('').replace(/\s/g,'')}}
+async function derive(pw,salt,iter){const base=await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64u8(salt),iterations:iter},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function unseal(key,t){const p=unpack(t);return TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u8(p.iv)},key,b64u8(p.ct)))}
+async function seal(md){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},jkey,TE.encode(md)));
+ const days=[...new Set(parse(md).entries.map(e=>iso(e.date)))].sort();
+ return ['# 잠긴 일지','','> 비밀번호로 잠긴 일지예요. journal.html에서 비밀번호를 넣으면 열려요.','> days 줄은 퀘스트 로그 달력이 쓰는 날짜 목록이에요. 내용과 기분 층은 암호문 안에만 있어요.','',
+  'days: '+days.join(' '),'',MARK+ITER+':'+jsalt+':'+u8b64(iv),...(u8b64(ct).match(/.{1,76}/g)||[]),''].join('\n')}
+async function remember(on){try{if(on&&jkey)localStorage.setItem(LK,jsalt+':'+u8b64(new Uint8Array(await crypto.subtle.exportKey('raw',jkey))));else localStorage.removeItem(LK)}catch(e){}}
+async function recall(salt){try{const v=localStorage.getItem(LK);if(!v)return null;const [s,k]=v.split(':');if(s!==salt)return null;return await crypto.subtle.importKey('raw',b64u8(k),'AES-GCM',true,['encrypt','decrypt'])}catch(e){return null}}
+async function show(t){const my=++seq;
+ if(!isSealed(t)){raw=t;locked=false;src=t;data=parse(t);render();return}
+ const p=unpack(t);if(!jkey||jsalt!==p.salt){const k=await recall(p.salt);jkey=k;jsalt=k?p.salt:null}
+ let md=null;if(jkey){try{md=await unseal(jkey,t)}catch(e){jkey=null;jsalt=null;remember(false)}}
+ if(my!==seq)return;raw=t;
+ if(md!=null){locked=false;src=md;data=parse(md)}else{locked=true;src='';data={title:'',entries:[]};closeDay()}
+ render()}
+function paintLock(){const el=$('#lockbar');let h='',warn=false;
+ if(isSealed(raw)&&!locked)h='<span>지금은 열려 있어요. 다른 사람과 같이 쓰는 기기라면 다 보고 잠가 주세요.</span><button type="button" data-jl="close">다시 잠그기</button>';
+ else if(!isSealed(raw)&&raw&&OWN()){warn=true;h='<span>아직 누구나 읽을 수 있는 일지예요.</span><button type="button" data-jl="lock">비밀번호 정해서 잠그기</button>'}
+ el.innerHTML=h;el.hidden=!h;el.classList.toggle('warn',warn)}
+const field=(id,lab,ac)=>`<label for="${id}" class="ggs-note ggs-lab">${lab}</label><input id="${id}" type="password" autocomplete="${ac}" spellcheck="false">`;
+const remBox='<label class="ggs-chk"><input type="checkbox" id="jrem"> 이 브라우저에서 기억하기 (내 기기에서만 켜 주세요)</label>';
+function askOpen(){const d=GG.store.dialog('<h3>일지 열기</h3><p>일지를 잠글 때 정한 비밀번호를 넣어 주세요.</p>'+field('jpw','비밀번호','current-password')+remBox+'<p class="ggs-note" id="jmsg" aria-live="polite"></p><div class="ggs-row"><button class="ggs-btn" data-a="go">열기</button></div>');
+ const pw=d.el.querySelector('#jpw'),msg=d.el.querySelector('#jmsg');pw.focus();let busy=false;
+ const go=async()=>{if(busy)return;if(!pw.value){msg.textContent='비밀번호를 넣어 주세요';return}busy=true;msg.textContent='여는 중…';
+  try{const p=unpack(raw),k=await derive(pw.value,p.salt,p.iter),md=await unseal(k,raw);jkey=k;jsalt=p.salt;await remember(d.el.querySelector('#jrem').checked);d.close();seq++;locked=false;src=md;data=parse(md);render();GG.store.toast('일지를 열었어요')}
+  catch(e){msg.textContent='비밀번호가 맞지 않아요';pw.select()}busy=false};
+ d.el.querySelector('[data-a=go]').onclick=go;pw.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+function askLock(){if(!OWN()||isSealed(raw))return;
+ const d=GG.store.dialog('<h3>일지 잠그기</h3><p>비밀번호를 정하면 JOURNAL.md가 암호문으로 바뀌어요. 비밀번호를 아는 사람만 이 페이지에서 일지를 읽을 수 있어요.</p><p class="ggs-note"><b>비밀번호를 잊으면 일지를 되살릴 수 없어요.</b> 단어 여러 개를 이은 12자 이상의 문장으로 정하고, 비밀번호 관리 앱에 저장해 두세요.</p>'
+  +field('jp1','비밀번호','new-password')+field('jp2','한 번 더','new-password')+remBox+'<p class="ggs-note" id="jmsg" aria-live="polite"></p><div class="ggs-row"><button class="ggs-btn sub" data-a="no">취소</button><button class="ggs-btn" data-a="go">잠그기</button></div>');
+ const p1=d.el.querySelector('#jp1'),p2=d.el.querySelector('#jp2'),msg=d.el.querySelector('#jmsg');p1.focus();let busy=false;
+ d.el.querySelector('[data-a=no]').onclick=d.close;
+ const go=async()=>{if(busy)return;if(p1.value.length<12){msg.textContent='12자 이상으로 정해 주세요';return}if(p1.value!==p2.value){msg.textContent='두 비밀번호가 달라요';return}
+  busy=true;msg.textContent='잠그는 중…';const plainSrc=src;
+  try{jsalt=u8b64(crypto.getRandomValues(new Uint8Array(16)));jkey=await derive(p1.value,jsalt,ITER);const out=await seal(plainSrc);
+   const t=await GG.store.save('JOURNAL.md',out,'일지 잠그기',{noUndo:true});if(GG.store.clearUndo)GG.store.clearUndo();await remember(d.el.querySelector('#jrem').checked);d.close();raw=t;locked=false;render();GG.store.toast('일지를 잠갔어요. 이제 비밀번호가 있어야 읽을 수 있어요')}
+  catch(e){jkey=null;jsalt=null;msg.textContent='잠그지 못했어요. 다시 해 주세요';if(e&&e.fresh!=null)show(e.fresh)}busy=false};
+ d.el.querySelector('[data-a=go]').onclick=go;p2.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jl]');if(!b)return;const a=b.dataset.jl;
+ if(a==='open')askOpen();else if(a==='lock')askLock();else if(a==='close'){jkey=null;jsalt=null;remember(false);closeDay();show(raw);GG.store.toast('다시 잠갔어요')}});
 const plain=()=>fetch('JOURNAL.md',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
 const loadJ=()=>OWN()?GG.store.load('JOURNAL.md').catch(plain):plain();
-if(window.GG&&GG.store&&!framed){const nav=document.querySelector('nav.nav');if(nav){const me=nav.querySelector('.ggp-me');nav.insertBefore(GG.store.button(),me);if(GG.store.undoButton)nav.insertBefore(GG.store.undoButton(),me)}if(GG.store.onRestore)GG.store.onRestore('JOURNAL.md',t=>{src=t;data=parse(t);render()});GG.store.onChange(()=>loadJ().then(md=>{src=md;data=parse(md);render()}))}
-loadJ().then(md=>{src=md;data=parse(md);render()})
+const reload=()=>loadJ().then(show);
+if(window.GG&&GG.store&&!framed){const nav=document.querySelector('nav.nav');if(nav){const me=nav.querySelector('.ggp-me');nav.insertBefore(GG.store.button(),me);if(GG.store.undoButton)nav.insertBefore(GG.store.undoButton(),me)}if(GG.store.onRestore)GG.store.onRestore('JOURNAL.md',show);GG.store.onChange(()=>reload().catch(()=>{}))}
+reload()
  .catch(()=>{$('#jcal').innerHTML='<p class="none">JOURNAL.md를 읽지 못했어요. 로컬에서는 폴더에서 python3 -m http.server 로 열어 주세요.</p>'});
 }
 </script>
